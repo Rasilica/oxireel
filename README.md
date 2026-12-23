@@ -39,8 +39,20 @@ Run `oxireel` without arguments for every option, or read the [guide](docs/usage
 
 ## Install
 
-There are no ready-made programs yet. Building needs Rust (tested with 1.100.1), a C compiler and
-CMake:
+Download the program for your system, unpack it and run it in a terminal:
+
+- Mac: [Apple silicon](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-aarch64-apple-darwin.tar.gz),
+  [Intel](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-x86_64-apple-darwin.tar.gz)
+- Windows: [x86-64](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-x86_64-pc-windows-msvc.zip)
+- Linux: [x86-64](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-x86_64-unknown-linux-musl.tar.gz),
+  [ARM64](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-aarch64-unknown-linux-musl.tar.gz)
+
+The programs are not signed, so the system may stop them at first. On a Mac, run
+`xattr -d com.apple.quarantine oxireel` in the unpacked folder. On Windows, choose *More info* and
+*Run anyway*.
+
+Or build it. That needs Rust (tested with 1.100.1), a C compiler and CMake. On Linux the result is
+a little faster than the download, which is made to run on any distribution:
 
 ```sh
 cargo install --locked --git https://github.com/Rasilica/oxireel

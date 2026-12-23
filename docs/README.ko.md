@@ -24,7 +24,17 @@ Rust로 만든 로컬 미디어 처리 CLI이자 라이브러리입니다. FFmpe
 
 모든 명령은 FFmpeg 없이 동작합니다. 전체 명령과 제한은 [사용 안내](usage.ko.md)에 있습니다.
 
-## 빌드
+## 설치
+
+사용하는 컴퓨터에 맞는 파일을 내려받아 압축을 풀고 터미널에서 실행합니다.
+
+- Mac: [Apple Silicon](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-aarch64-apple-darwin.tar.gz), [Intel](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-x86_64-apple-darwin.tar.gz)
+- Windows: [x86-64](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-x86_64-pc-windows-msvc.zip)
+- Linux: [x86-64](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-x86_64-unknown-linux-musl.tar.gz), [ARM64](https://github.com/Rasilica/oxireel/releases/latest/download/oxireel-aarch64-unknown-linux-musl.tar.gz)
+
+실행 파일에 서명이 없어서 처음에는 시스템이 실행을 막을 수 있습니다. Mac에서는 압축을 푼 폴더에서 `xattr -d com.apple.quarantine oxireel`을 실행하고, Windows에서는 **추가 정보**와 **실행**을 차례로 누릅니다.
+
+## 직접 빌드하기
 
 Rust(1.100.1에서 확인), C 컴파일러, CMake가 필요합니다.
 

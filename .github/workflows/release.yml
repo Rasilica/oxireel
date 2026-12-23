@@ -1,0 +1,76 @@
+# Pushing a tag such as v0.1.0 tests and builds every program and collects them in a draft release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+env:
+  # Static Linux programs run on any distribution. Opus is C and needs musl's compiler wrapper.
+  CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
+  CC_x86_64_unknown_linux_musl: musl-gcc
+  CC_aarch64_unknown_linux_musl: musl-gcc
+  # Runs on Windows without the Visual C++ runtime installed.
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: -C target-feature=+crt-static
+  MACOSX_DEPLOYMENT_TARGET: "11.0"
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
+          - { target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+          - { target: aarch64-apple-darwin, os: macos-latest }
+          - { target: x86_64-apple-darwin, os: macos-15-intel }
+          - { target: x86_64-pc-windows-msvc, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq musl-tools
+      - name: Check that the tag matches Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      # The tests run the very program that is packed below.
+      - run: cargo test --release --locked --target ${{ matrix.target }}
+      - name: Collect the licenses of dependencies
+        run: |
+          cargo vendor --locked vendored > /dev/null
+          for crate in vendor/*/ vendored/*/; do
+            printf '\n======== %s\n' "$(basename "$crate")"
+            awk '/^\[/ { package = /^\[package\]/ } package && /^(version|license|repository) = /' "$crate/Cargo.toml"
+            find "$crate" -maxdepth 2 -type f \( -iname 'licen[cs]e*' -o -iname 'unlicense*' -o -iname 'copying*' \
+              -o -iname 'copyright*' -o -iname 'notice*' -o -iname 'third_party.md' \) -exec cat {} +
+          done > THIRD-PARTY.txt
+      - name: Pack
+        env:
+          NAME: oxireel-${{ matrix.target }}
+        run: |
+          mkdir "$NAME"
+          cp README.md LICENSE THIRD-PARTY.txt "target/${{ matrix.target }}/release/oxireel"* "$NAME"
+          rm -f "$NAME"/*.d "$NAME"/*.pdb
+          if [ "$RUNNER_OS" = Windows ]; then 7z a "$NAME.zip" "$NAME"; else tar -czf "$NAME.tar.gz" "$NAME"; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: oxireel-*.*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: files
+      - run: cd files && sha256sum * > SHA256SUMS && gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --draft --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
