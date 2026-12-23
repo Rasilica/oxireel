@@ -180,10 +180,12 @@ fn uneven_frame_times_pick_a_rate_without_dropping_pictures() {
              -fps_mode passthrough -enc_time_base 1/1000 -video_track_timescale 1000 \
              -c:v libx264 -pix_fmt yuv420p {name}"
         ));
-        let (uneven, _) = dir.convert(name, "");
-        assert_near(uneven.len(), 60, 1);
-        for (a, b) in uneven.iter().zip(&even) {
-            assert!((a - b).abs() < 0.5, "{name}: {a} {b}");
+        for fps in ["", "fps=30"] {
+            let (uneven, _) = dir.convert(name, fps);
+            assert_near(uneven.len(), 60, 1);
+            for (a, b) in uneven.iter().zip(&even) {
+                assert!((a - b).abs() < 0.5, "{name} {fps}: {a} {b}");
+            }
         }
     }
 }

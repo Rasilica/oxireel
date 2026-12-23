@@ -40,4 +40,4 @@ cargo test --release --locked -- --include-ignored   # FFmpeg와 Metal 필요
 
 ## 라이선스
 
-`ff` 자체의 라이선스는 아직 정하지 않았습니다. 의존성에는 GPL 전용 코드가 없으며 대부분 MIT, Apache-2.0, BSD이고, 오디오 라이브러리 Symphonia는 MPL-2.0입니다. `vendor/nanocodec-encoder`는 BSD-3-Clause인 [nanocodec](https://github.com/cribbinsb/nanocodec)을 일부 수정한 사본입니다.
+`ff`는 [MIT 라이선스](LICENSE)로 배포합니다. 의존성에는 GPL 전용 코드가 없으며 대부분 MIT, Apache-2.0, BSD이고, 오디오 라이브러리 Symphonia는 MPL-2.0입니다. `vendor/nanocodec-encoder`는 BSD-3-Clause인 [nanocodec](https://github.com/cribbinsb/nanocodec)을 일부 수정한 사본입니다.

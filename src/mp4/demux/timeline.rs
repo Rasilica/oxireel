@@ -298,13 +298,13 @@ pub(crate) fn read(
     mute: bool,
 ) -> io::Result<Timeline> {
     let source = source(input, mute)?;
-    let constant = native::constant_delta(&source.runs)
-        .and_then(|delta| native::frame_rate(source.scale, delta));
-    let placement = match (fps, &constant) {
-        // The first release that took uneven times placed them this way.
-        (Some(_), _) | (_, Ok(_)) if source.whole => Placement::Next,
-        (_, Ok(_)) => Placement::Nearest,
-        (_, Err(_)) => Placement::Steady,
+    let delta = native::constant_delta(&source.runs);
+    let is_even = delta.is_ok();
+    let constant = delta.and_then(|delta| native::frame_rate(source.scale, delta));
+    let placement = match source.whole {
+        _ if !is_even || (fps.is_none() && constant.is_err()) => Placement::Steady,
+        true => Placement::Next,
+        false => Placement::Nearest,
     };
     let rate = match (fps, constant) {
         (Some(n @ 1..=120), _) => Rate::from(n),
