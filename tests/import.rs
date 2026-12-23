@@ -1,5 +1,5 @@
 //! `convert` for MKV and WebM on soundtracks that cannot be copied and on irregular frame times.
-//! FFmpeg builds each input. ff then runs with an empty PATH.
+//! FFmpeg builds each input. oxireel then runs with an empty PATH.
 use std::{fs, path::Path, process::Command};
 
 const FRAMES_PER_MS: usize = 48;
@@ -15,8 +15,8 @@ fn ffmpeg(dir: &Path, args: &str) {
     assert!(status.success(), "ffmpeg {args}");
 }
 
-fn ff(dir: &Path, args: &[&str]) -> Result<(), String> {
-    let out = Command::new(env!("CARGO_BIN_EXE_ff"))
+fn oxireel(dir: &Path, args: &[&str]) -> Result<(), String> {
+    let out = Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .current_dir(dir)
         .env("PATH", "")
         .args(args)
@@ -41,7 +41,7 @@ fn loud(pcm: &[u8]) -> (usize, usize) {
 #[test]
 #[ignore = "uses FFmpeg to generate inputs"]
 fn sound_keeps_its_time_and_lasts_as_long_as_the_video() {
-    let dir = std::env::temp_dir().join(format!("ff-import-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-import-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // A tone from 1.0 to 1.1 seconds in the middle channel or in both.
     let tone = |seconds: &str| {
@@ -82,12 +82,12 @@ fn sound_keeps_its_time_and_lasts_as_long_as_the_video() {
             &dir,
             &format!("{video} {audio} {encode} {codec} {name}.mkv"),
         );
-        ff(
+        oxireel(
             &dir,
             &["convert", &format!("{name}.mkv"), &format!("{name}.mp4")],
         )
         .unwrap_or_else(|e| panic!("{name}: {e}"));
-        ff(
+        oxireel(
             &dir,
             &[
                 "decode-audio",
@@ -106,7 +106,7 @@ fn sound_keeps_its_time_and_lasts_as_long_as_the_video() {
         &dir,
         &format!("{video} {} {encode} flac flac.mkv", tone("2")),
     );
-    let error = ff(&dir, &["convert", "flac.mkv", "flac.mp4"]).unwrap_err();
+    let error = oxireel(&dir, &["convert", "flac.mkv", "flac.mp4"]).unwrap_err();
     assert!(error.contains("use mute"), "{error}");
     assert!(!dir.join("flac.mp4").exists());
     fs::remove_dir_all(dir).unwrap();
@@ -116,7 +116,7 @@ fn sound_keeps_its_time_and_lasts_as_long_as_the_video() {
 #[ignore = "uses FFmpeg to generate inputs"]
 fn missing_pictures_do_not_shift_later_ones() {
     const FRAME_BYTES: usize = 96 * 64 * 3 / 2;
-    let dir = std::env::temp_dir().join(format!("ff-import-gap-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-import-gap-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // Pictures 10 to 24 and the last 5 of 50 are missing. White pictures 25 to 27 come with a tone.
     let video = "-f lavfi -i color=black:s=96x64:r=25:d=2,\
@@ -140,7 +140,7 @@ fn missing_pictures_do_not_shift_later_ones() {
             &["decode", &mp4, &yuv, "0"],
             &["decode-audio", &mp4, &pcm],
         ] {
-            ff(&dir, args).unwrap_or_else(|e| panic!("{name}: {e}"));
+            oxireel(&dir, args).unwrap_or_else(|e| panic!("{name}: {e}"));
         }
         let pictures = fs::read(dir.join(yuv)).unwrap();
         let white: Vec<_> = pictures.chunks(FRAME_BYTES).map(|p| p[0] > 128).collect();

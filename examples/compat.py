@@ -1,4 +1,4 @@
-"""Report how many real-world files `ff convert` accepts. FFmpeg decodes every output in full."""
+"""Report how many real-world files `oxireel convert` accepts. FFmpeg decodes every output in full."""
 
 import argparse
 import json
@@ -16,11 +16,11 @@ def last_line(text):
     return lines[-1][:200] if lines else "no message"
 
 
-def check(ff, source, options):
+def check(oxireel, source, options):
     with tempfile.TemporaryDirectory() as tmp:
         output = Path(tmp) / "out.mp4"
         run = subprocess.run(
-            [ff, "convert", source, output, *options], capture_output=True, text=True
+            [oxireel, "convert", source, output, *options], capture_output=True, text=True
         )
         if run.returncode != 0:
             return {"status": "rejected", "detail": last_line(run.stderr)}
@@ -31,7 +31,7 @@ def check(ff, source, options):
         )
         if decode.returncode != 0 or decode.stderr.strip():
             return {"status": "broken", "detail": last_line(decode.stderr)}
-        probe = subprocess.run([ff, "probe", output], capture_output=True, text=True)
+        probe = subprocess.run([oxireel, "probe", output], capture_output=True, text=True)
         info = json.loads(probe.stdout)
         kinds = "+".join(track["codec"] for track in info["tracks"])
         return {"status": "ok", "detail": f"{info['duration_ms']}ms {kinds}"}
@@ -43,7 +43,7 @@ def main():
     parser.add_argument("options", nargs="*", help="extra convert options, e.g. mute")
     parser.add_argument("--json", type=Path, help="also write the rows to this file")
     args = parser.parse_args()
-    ff = os.environ.get("FF_BIN", "target/release/ff")
+    oxireel = os.environ.get("OXIREEL_BIN", "target/release/oxireel")
     sources = sorted(
         p
         for p in args.directory.rglob("*")
@@ -52,7 +52,7 @@ def main():
     if not sources:
         sys.exit("no MP4, MOV or M4V files found")
     rows = [
-        {"source": str(p.relative_to(args.directory)), **check(ff, p, args.options)}
+        {"source": str(p.relative_to(args.directory)), **check(oxireel, p, args.options)}
         for p in sources
     ]
     for row in rows:

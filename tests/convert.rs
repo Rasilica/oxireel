@@ -1,4 +1,4 @@
-use ff::encode::{ConvertOptions, convert};
+use oxireel::encode::{ConvertOptions, convert};
 use std::{
     fs,
     io::{self, Cursor},
@@ -8,7 +8,7 @@ use std::{
 #[test]
 #[ignore = "uses FFmpeg to generate fragmented AVC"]
 fn flattened_b_frames_convert_without_external_tools() {
-    let dir = std::env::temp_dir().join(format!("ff-frag-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-frag-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     assert!(
         Command::new("ffmpeg")
@@ -37,7 +37,7 @@ fn flattened_b_frames_convert_without_external_tools() {
             .success()
     );
     let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&dir)
             .env("PATH", "")
             .args(args)
@@ -62,7 +62,7 @@ fn flattened_b_frames_convert_without_external_tools() {
 
 #[test]
 fn native_cli_roundtrip() {
-    let dir = std::env::temp_dir().join(format!("ff-native-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-native-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     fs::write(dir.join("in.yuv"), vec![128; 32 * 32 * 3 / 2 * 6]).unwrap();
     for args in [
@@ -79,7 +79,7 @@ fn native_cli_roundtrip() {
         &["decode-audio", "edited.mp4", "sound.pcm"],
         &["decode", "edited.mp4", "out.yuv", "0"],
     ] {
-        let result = Command::new(env!("CARGO_BIN_EXE_ff"))
+        let result = Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&dir)
             .env("PATH", "")
             .args(args)
@@ -102,7 +102,7 @@ fn native_cli_roundtrip() {
 #[test]
 fn cancel_mid_stream() {
     let mut movie = Cursor::new(vec![]);
-    ff::encode::encode(&vec![128; 32 * 32 * 3 / 2 * 6][..], &mut movie, 32, 32, 25).unwrap();
+    oxireel::encode::encode(&vec![128; 32 * 32 * 3 / 2 * 6][..], &mut movie, 32, 32, 25).unwrap();
     let mut frames = vec![];
     let result = convert(
         movie,
@@ -124,7 +124,7 @@ fn cancel_mid_stream() {
 #[test]
 #[ignore = "needs ffmpeg for fixtures"]
 fn fractional_audio_and_selection() {
-    let dir = std::env::temp_dir().join(format!("ff-ntsc-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-ntsc-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let fixture = Command::new("ffmpeg")
         .current_dir(&dir)
@@ -157,7 +157,7 @@ fn fractional_audio_and_selection() {
         .unwrap();
     assert!(fixture.success());
     let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&dir)
             .env("PATH", "")
             .args(args)

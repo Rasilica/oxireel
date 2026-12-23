@@ -10,7 +10,7 @@ __pycache__/
 /resubsync/
 .DS_Store
 
-# Test footage and ff output. Tests create the media they need.
+# Test footage and oxireel output. Tests create the media they need.
 *.mp4
 *.m4v
 *.m4a

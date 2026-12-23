@@ -1,5 +1,5 @@
 //! Combine a logo and subtitles in one native pass.
-use ff::{
+use oxireel::{
     studio::{Logo, Project},
     subtitles::Subtitles,
 };

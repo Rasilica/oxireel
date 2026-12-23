@@ -52,7 +52,7 @@ pub fn decode(
 ) -> io::Result<()> {
     let (audio, (delay, _)) = crate::mp4::demux::native::audio_track(&mut input, index)?;
     if delay != 0 {
-        return Err(invalid("delayed audio track, run ff convert first"));
+        return Err(invalid("delayed audio track, run oxireel convert first"));
     }
     aac::decode(&mut input, &audio, output)
 }

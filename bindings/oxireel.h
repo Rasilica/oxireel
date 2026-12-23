@@ -1,8 +1,8 @@
-/* Header-only POSIX wrapper over the ff CLI. Binary: $FF_BIN (default "ff"). No shell is used.
- * Return: 0 ok, >0 exit status of ff, -1 spawn/IO/argument failure or output truncated.
- * ff's stderr is inherited. */
-#ifndef FF_H
-#define FF_H
+/* Header-only POSIX wrapper over the oxireel CLI. Binary: $OXIREEL_BIN (default "oxireel"). No shell is used.
+ * Return: 0 ok, >0 exit status of oxireel, -1 spawn/IO/argument failure or output truncated.
+ * oxireel's stderr is inherited. */
+#ifndef OXIREEL_H
+#define OXIREEL_H
 #include <errno.h>
 #include <spawn.h>
 #include <stdlib.h>
@@ -11,10 +11,10 @@
 
 extern char **environ;
 
-static inline int ff_run_(const char *cmd, const char *a, const char *b, char *out, size_t cap) {
+static inline int oxireel_run_(const char *cmd, const char *a, const char *b, char *out, size_t cap) {
     if (!a || !*a || (b && !*b)) return -1;
-    const char *bin = getenv("FF_BIN");
-    char *argv[] = {(char *)(bin && *bin ? bin : "ff"), (char *)cmd, (char *)a, (char *)b, NULL};
+    const char *bin = getenv("OXIREEL_BIN");
+    char *argv[] = {(char *)(bin && *bin ? bin : "oxireel"), (char *)cmd, (char *)a, (char *)b, NULL};
     int fds[2], status, rc = 0;
     size_t len = 0;
     posix_spawn_file_actions_t fa;
@@ -31,7 +31,7 @@ static inline int ff_run_(const char *cmd, const char *a, const char *b, char *o
     posix_spawn_file_actions_destroy(&fa);
     close(fds[1]);
     if (err) { close(fds[0]); return -1; }
-    for (;;) { /* always drain stdout so ff never blocks; overflow marks truncation */
+    for (;;) { /* always drain stdout so oxireel never blocks; overflow marks truncation */
         char sink[256];
         size_t room = out && len < cap - 1 ? cap - 1 - len : 0;
         ssize_t n = read(fds[0], room ? out + len : sink, room ? room : sizeof sink);
@@ -47,12 +47,12 @@ static inline int ff_run_(const char *cmd, const char *a, const char *b, char *o
     return WEXITSTATUS(status) ? WEXITSTATUS(status) : rc;
 }
 
-static inline int ff_convert(const char *input, const char *output) {
-    return output ? ff_run_("convert", input, output, NULL, 0) : -1;
+static inline int oxireel_convert(const char *input, const char *output) {
+    return output ? oxireel_run_("convert", input, output, NULL, 0) : -1;
 }
 
 /* Writes the NUL-terminated JSON line into buf. */
-static inline int ff_probe(const char *input, char *buf, size_t cap) {
-    return buf ? ff_run_("probe", input, NULL, buf, cap) : -1;
+static inline int oxireel_probe(const char *input, char *buf, size_t cap) {
+    return buf ? oxireel_run_("probe", input, NULL, buf, cap) : -1;
 }
 #endif

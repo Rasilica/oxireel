@@ -315,7 +315,7 @@ mod tests {
         // Override only the sample-entry scheduling hint to keep the fixture tiny.
         let at = bytes.windows(4).rposition(|w| w == b"avc1").unwrap() + 28;
         bytes[at..at + 4].copy_from_slice(&[5, 0, 2, 208]);
-        let path = std::env::temp_dir().join(format!("ff-large-{}.mp4", std::process::id()));
+        let path = std::env::temp_dir().join(format!("oxireel-large-{}.mp4", std::process::id()));
         let mut file = std::fs::File::options()
             .read(true)
             .write(true)

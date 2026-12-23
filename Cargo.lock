@@ -309,30 +309,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ff"
-version = "24.0.0"
-dependencies = [
- "ab_glyph",
- "filmcraft-ac3",
- "image",
- "libc",
- "nanocodec",
- "opus",
- "rav1d",
- "rav1e",
- "ruaac",
- "rusty_h264-common",
- "rusty_h264-decoder",
- "rusty_h264-encoder",
- "rusty_h265",
- "rvp9-core",
- "rvp9-decoder",
- "symphonia-codec-aac",
- "symphonia-core",
- "vp8-decoder",
-]
-
-[[package]]
 name = "filmcraft-ac3"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -727,6 +703,30 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f"
 dependencies = [
  "ttf-parser",
+]
+
+[[package]]
+name = "oxireel"
+version = "24.0.0"
+dependencies = [
+ "ab_glyph",
+ "filmcraft-ac3",
+ "image",
+ "libc",
+ "nanocodec",
+ "opus",
+ "rav1d",
+ "rav1e",
+ "ruaac",
+ "rusty_h264-common",
+ "rusty_h264-decoder",
+ "rusty_h264-encoder",
+ "rusty_h265",
+ "rvp9-core",
+ "rvp9-decoder",
+ "symphonia-codec-aac",
+ "symphonia-core",
+ "vp8-decoder",
 ]
 
 [[package]]

@@ -1,12 +1,12 @@
 use std::{fs, process::Command};
 #[test]
 fn effects_replace_the_first_clip() {
-    let dir = std::env::temp_dir().join(format!("ff-transition-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-transition-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     for (name, y) in [("a.mp4", 16), ("b.mp4", 235)] {
         let mut f = vec![128; 1536];
         f[..1024].fill(y);
-        ff::encode::encode(
+        oxireel::encode::encode(
             &f.repeat(25)[..],
             fs::File::create_new(dir.join(name)).unwrap(),
             32,
@@ -16,7 +16,7 @@ fn effects_replace_the_first_clip() {
         .unwrap();
     }
     let run = |args: &[&str]| {
-        let o = Command::new(env!("CARGO_BIN_EXE_ff"))
+        let o = Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&dir)
             .env("PATH", "")
             .args(args)
@@ -32,7 +32,7 @@ fn effects_replace_the_first_clip() {
         let name = format!("{effect}.mp4");
         run(&["transition", "a.mp4", "b.mp4", &name, "200", effect]);
         let mut raw = vec![];
-        ff::decode::decode(fs::File::open(dir.join(name)).unwrap(), &mut raw, 0).unwrap();
+        oxireel::decode::decode(fs::File::open(dir.join(name)).unwrap(), &mut raw, 0).unwrap();
         assert_eq!(raw.len(), 45 * 1536);
         assert!(raw[19 * 1536] < 25 && raw[25 * 1536] > 225);
         let avg = raw[22 * 1536..22 * 1536 + 1024]
@@ -48,7 +48,7 @@ fn effects_replace_the_first_clip() {
 #[test]
 #[ignore = "requires ffmpeg with libx264 and AAC"]
 fn sound_overlaps_with_the_pictures() {
-    let dir = std::env::temp_dir().join(format!("ff-transition-av-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-transition-av-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let run = |tool: &str, args: &[&str]| {
         let result = Command::new(tool)
@@ -82,12 +82,12 @@ fn sound_overlaps_with_the_pictures() {
             "a.mp4",
         ],
     );
-    let ff = env!("CARGO_BIN_EXE_ff");
+    let oxireel = env!("CARGO_BIN_EXE_oxireel");
     run(
-        ff,
+        oxireel,
         &["transition", "a.mp4", "a.mp4", "o.mp4", "200", "fade"],
     );
-    run(ff, &["decode-audio", "o.mp4", "o.pcm"]);
+    run(oxireel, &["decode-audio", "o.mp4", "o.pcm"]);
     let pcm = fs::metadata(dir.join("o.pcm")).unwrap().len();
     assert_eq!(pcm, 1800 * 48 * 4);
     fs::remove_dir_all(dir).unwrap();

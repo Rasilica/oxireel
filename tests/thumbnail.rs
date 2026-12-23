@@ -14,7 +14,7 @@ impl Fixture {
     fn new() -> Self {
         let dir = loop {
             let path = std::env::temp_dir().join(format!(
-                "ff-thumbnail-{}-{}",
+                "oxireel-thumbnail-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -32,7 +32,7 @@ impl Fixture {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&self.0)
             .env("PATH", "")
             .args(args)

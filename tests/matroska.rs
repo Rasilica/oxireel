@@ -1,6 +1,6 @@
 use std::{fs, path::Path, process::Command};
 fn run(dir: &Path, args: &[&str]) -> Vec<u8> {
-    let out = Command::new(env!("CARGO_BIN_EXE_ff"))
+    let out = Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .env("PATH", "")
         .current_dir(dir)
         .args(args)
@@ -16,7 +16,7 @@ fn run(dir: &Path, args: &[&str]) -> Vec<u8> {
 #[test]
 #[ignore = "uses ffmpeg for fixtures and reference decoding"]
 fn converts_mkv_and_vp8_webm() {
-    let dir = std::env::temp_dir().join(format!("ff-matroska-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-matroska-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     for (name, codec, audio) in [
         ("in.mkv", "libx264", "aac"),
@@ -93,7 +93,7 @@ fn converts_mkv_and_vp8_webm() {
                 bytes.swap(positions[0] + j, positions[1] + j);
             }
             fs::write(dir.join("swapped.webm"), bytes).unwrap();
-            let swapped = Command::new(env!("CARGO_BIN_EXE_ff"))
+            let swapped = Command::new(env!("CARGO_BIN_EXE_oxireel"))
                 .current_dir(&dir)
                 .env("PATH", "")
                 .args(["convert", "swapped.webm", "wrong.mp4", "mute"])
@@ -152,7 +152,7 @@ fn converts_mkv_and_vp8_webm() {
 #[test]
 #[ignore = "uses ffmpeg for fixtures"]
 fn conversion_options_apply_to_mkv() {
-    let dir = std::env::temp_dir().join(format!("ff-matroska-options-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-matroska-options-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let status = Command::new("ffmpeg")
         .current_dir(&dir)
@@ -179,8 +179,8 @@ fn conversion_options_apply_to_mkv() {
     assert_eq!(raw.len(), 25 * 96 * 64 * 3 / 2);
     assert!(raw[96 * 64..96 * 64 * 3 / 2].iter().all(|&c| c == 128));
 
-    let ff = |options: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+    let oxireel = |options: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&dir)
             .env("PATH", "")
             .args(["convert", "in.mkv", "out.mp4"])
@@ -189,13 +189,13 @@ fn conversion_options_apply_to_mkv() {
             .unwrap()
     };
     for option in ["fps=25", "audio=0", "hflip", "parallel", "qp=52"] {
-        assert!(!ff(&[option]).status.success(), "{option}");
+        assert!(!oxireel(&[option]).status.success(), "{option}");
         assert!(!dir.join("out.mp4").exists(), "{option}");
     }
     let cancel = format!("cancel-file={}", dir.join("in.mkv").display());
-    assert!(!ff(&[&cancel]).status.success());
+    assert!(!oxireel(&[&cancel]).status.success());
     assert!(!dir.join("out.mp4").exists());
-    let progress = ff(&["--progress"]);
+    let progress = oxireel(&["--progress"]);
     assert!(progress.status.success());
     let lines = String::from_utf8(progress.stderr).unwrap();
     assert_eq!(lines.lines().count(), 26);
@@ -207,7 +207,7 @@ fn conversion_options_apply_to_mkv() {
 #[test]
 #[ignore = "reference FFmpeg"]
 fn converts_vp9_and_av1_webm() {
-    let dir = std::env::temp_dir().join(format!("ff-webm-input-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-webm-input-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     for (codec, name) in [("libvpx-vp9", "v.webm"), ("libaom-av1", "a.webm")] {
         assert!(

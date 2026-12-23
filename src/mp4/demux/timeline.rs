@@ -181,7 +181,7 @@ fn source(input: &mut (impl Read + Seek), mute: bool) -> io::Result<Source> {
     let moov = unique(&top, b"moov")?;
     let movie = p.children(moov.start, moov.end)?;
     if movie.iter().any(|a| &a.name == b"mvex") || top.iter().any(|a| &a.name == b"moof") {
-        return Err(invalid("fragmented MP4, run ff flatten IN OUT first"));
+        return Err(invalid("fragmented MP4, run oxireel flatten IN OUT first"));
     }
     let (movie_scale, _) = native::media_header(&mut p, unique(&movie, b"mvhd")?)?;
     let mut source = None;

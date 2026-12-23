@@ -1,4 +1,4 @@
-//! Ignored integration tests: `ff decode-audio` runs with an empty PATH (no ffmpeg),
+//! Ignored integration tests: `oxireel decode-audio` runs with an empty PATH (no ffmpeg),
 //! while fixtures and reference PCM come from ffmpeg (libx264 + AAC) found on the test PATH.
 use std::{
     fs,
@@ -19,7 +19,7 @@ impl Dir {
     fn new() -> Self {
         loop {
             let path = std::env::temp_dir().join(format!(
-                "ff-native-audio-{}-{}",
+                "oxireel-native-audio-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -77,13 +77,13 @@ fn ffmpeg_reference(input: &Path, output: &Path) {
 }
 
 fn decode_audio(input: &Path, output: &Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .env("PATH", "")
         .arg("decode-audio")
         .arg(input)
         .arg(output)
         .output()
-        .expect("run ff")
+        .expect("run oxireel")
 }
 
 /// Interleaved s16le stereo bytes -> (left, right).
@@ -117,7 +117,7 @@ fn assert_matches_ffmpeg(audio: (u32, u32)) {
     let out = decode_audio(&input, &ours);
     assert!(
         out.status.success(),
-        "ff failed: {}",
+        "oxireel failed: {}",
         String::from_utf8_lossy(&out.stderr)
     );
 

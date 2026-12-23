@@ -1,15 +1,17 @@
-# ff 사용 안내
+# oxireel 사용 안내
 
-`ff`의 모든 명령은 FFmpeg 없이 동작한다. 기존 출력 파일은 덮어쓰지 않으며, 실패하면 만들다 만 출력 파일을 지운다. 인자 없이 `ff`를 실행하면 전체 명령과 옵션이 나온다.
+[English](usage.md) | 한국어
+
+`oxireel`의 모든 명령은 FFmpeg 없이 동작한다. 기존 출력 파일은 덮어쓰지 않으며, 실패하면 만들다 만 출력 파일을 지운다. 인자 없이 `oxireel`를 실행하면 전체 명령과 옵션이 나온다.
 
 ## 먼저 convert로 정리하기
 
 `convert`는 여러 형태의 원본을 고정 프레임률 H.264와 AAC-LC MP4로 바꾼다. 나머지 명령은 이렇게 정리된 파일을 받는다고 가정하고 입력을 엄격하게 검사하므로, 원본은 `convert`를 거친 뒤 사용한다. 원본을 바로 받는 명령은 `probe`, `thumbnail`, `flatten`, `remux`와 개발용 명령이다.
 
 ```sh
-ff convert phone.mov clean.mp4
-ff convert movie.mkv clean.mp4 qp=24
-ff convert variable.mp4 fixed.mp4 fps=30 audio=1 hflip --progress
+oxireel convert phone.mov clean.mp4
+oxireel convert movie.mkv clean.mp4 qp=24
+oxireel convert variable.mp4 fixed.mp4 fps=30 audio=1 hflip --progress
 ```
 
 | 옵션 | 의미 | MKV·WebM |
@@ -51,8 +53,8 @@ ff convert variable.mp4 fixed.mp4 fps=30 audio=1 hflip --progress
 ### edit: 자르기, 크기 변경, 회전, 색상
 
 ```sh
-ff edit in.mp4 clip.mp4 400 1200 640 360
-ff edit in.mp4 portrait.mp4 0 1000 360 640 crop=0,0,320,180 rotate=90 bicubic threads=4 brightness=8
+oxireel edit in.mp4 clip.mp4 400 1200 640 360
+oxireel edit in.mp4 portrait.mp4 0 1000 360 640 crop=0,0,320,180 rotate=90 bicubic threads=4 brightness=8
 ```
 
 인자는 시작과 종료 시각(밀리초), 출력 너비와 높이 순서다. 표시 시각이 시작 이상이고 종료 미만인 프레임을 선택한다. 너비와 높이는 각각 16~4096 사이의 짝수이고 총 8,294,400픽셀 이하여야 한다. 원본과 비율이 다르면 화면이 늘어난다.
@@ -74,8 +76,8 @@ ff edit in.mp4 portrait.mp4 0 1000 360 640 crop=0,0,320,180 rotate=90 bicubic th
 ### concat: 이어 붙이기
 
 ```sh
-ff concat joined.mp4 intro.mp4 main.mp4 ending.mp4
-ff concat silent.mp4 a.mp4 b.mp4 mute
+oxireel concat joined.mp4 intro.mp4 main.mp4 ending.mp4
+oxireel concat silent.mp4 a.mp4 b.mp4 mute
 ```
 
 출력 경로를 먼저 쓰고 입력 2~64개를 재생 순서대로 나열한다. 해상도와 프레임률이 모두 같아야 한다. 음성이 없는 영상에는 무음을 넣는다. `mute`는 음성 트랙을 만들지 않으며, `bitrate=64..256`은 음성 비트레이트(기본값 192kbps)를 정한다.
@@ -83,7 +85,7 @@ ff concat silent.mp4 a.mp4 b.mp4 mute
 ### transition: 화면 전환으로 잇기
 
 ```sh
-ff transition a.mp4 b.mp4 joined.mp4 500 fade
+oxireel transition a.mp4 b.mp4 joined.mp4 500 fade
 ```
 
 효과는 `fade`, `wipeleft`, `slideright` 중 하나다. 전환 시간은 밀리초로 최대 60초까지 지정하며 두 영상보다 각각 짧아야 한다. 두 영상은 해상도와 프레임률이 같고, 둘 다 음성이 있거나 둘 다 없어야 한다.
@@ -91,7 +93,7 @@ ff transition a.mp4 b.mp4 joined.mp4 500 fade
 ### subtitle: 자막을 화면에 넣기
 
 ```sh
-ff subtitle in.mp4 ko.srt /System/Library/Fonts/AppleSDGothicNeo.ttc out.mp4 28
+oxireel subtitle in.mp4 ko.srt /System/Library/Fonts/AppleSDGothicNeo.ttc out.mp4 28
 ```
 
 UTF-8로 저장한 SRT 파일과 글꼴 파일, 글자 크기(1~512픽셀)를 받아 화면 하단에 표시한다. 자동 줄바꿈, 시간이 겹치는 자막, 아랍어처럼 글자 모양이 이어지는 문자는 지원하지 않는다. 글꼴에 없는 글자나 화면보다 큰 자막은 오류로 처리한다.
@@ -99,7 +101,7 @@ UTF-8로 저장한 SRT 파일과 글꼴 파일, 글자 크기(1~512픽셀)를 �
 ### overlay: 로고 넣기
 
 ```sh
-ff overlay in.mp4 logo.png out.mp4 8 8 96 75 400 1800
+oxireel overlay in.mp4 logo.png out.mp4 8 8 96 75 400 1800
 ```
 
 인자는 왼쪽 좌표, 위쪽 좌표, 너비(1~4096픽셀), 불투명도(0~100%), 시작과 종료 시각(밀리초) 순서다. 로고가 화면 밖으로 나가면 오류로 처리한다.
@@ -107,7 +109,7 @@ ff overlay in.mp4 logo.png out.mp4 8 8 96 75 400 1800
 ### audio-edit: 음량과 페이드
 
 ```sh
-ff audio-edit in.mp4 soft.mp4 volume=50 fade-in=300 fade-out=500 bitrate=128
+oxireel audio-edit in.mp4 soft.mp4 volume=50 fade-in=300 fade-out=500 bitrate=128
 ```
 
 영상은 그대로 복사하고 음성만 다시 인코딩한다. 음량은 0~400%이며 크게 높이면 소리가 찌그러질 수 있다. `mute`는 음량 0과 같고 무음 트랙을 남긴다.
@@ -117,8 +119,8 @@ ff audio-edit in.mp4 soft.mp4 volume=50 fade-in=300 fade-out=500 bitrate=128
 ### compress: HEVC로 파일 크기 줄이기
 
 ```sh
-ff compress in.mp4 small.mp4
-ff compress in.mp4 smaller.mp4 qp=32
+oxireel compress in.mp4 small.mp4
+oxireel compress in.mp4 smaller.mp4 qp=32
 ```
 
 `qp`는 0~51이고 기본값은 28이다. 값이 클수록 파일이 작아지고 화질이 낮아진다. 음성은 그대로 복사한다. 1280×720 이상이고 키프레임이 충분하면 여러 구간을 동시에 처리한다.
@@ -128,7 +130,7 @@ HEVC 결과물은 `edit` 같은 편집 명령에 바로 넣을 수 없으므로 
 ### webm: AV1과 Opus로 내보내기
 
 ```sh
-ff webm in.mp4 out.webm 4
+oxireel webm in.mp4 out.webm 4
 ```
 
 마지막 인자는 스레드 수(1~8, 기본값 1)다. 음성이 있으면 초당 약 192KB의 임시 디스크 공간이 필요하다.
@@ -136,7 +138,7 @@ ff webm in.mp4 out.webm 4
 ### thumbnail: 한 장면 저장하기
 
 ```sh
-ff thumbnail in.mp4 cover.jpg 1500 320
+oxireel thumbnail in.mp4 cover.jpg 1500 320
 ```
 
 MP4와 MOV의 H.264, HEVC 영상에서 지정한 밀리초에 표시되는 그림을 PNG, JPEG, WebP, GIF로 저장한다. 너비를 생략하면 원본 크기로 저장한다. 색은 BT.601 제한 범위로 변환하므로 다른 색 공간의 영상에서는 색이 조금 달라질 수 있다.
@@ -144,8 +146,8 @@ MP4와 MOV의 H.264, HEVC 영상에서 지정한 밀리초에 표시되는 그�
 ### hls, dash: 스트리밍용으로 나누기
 
 ```sh
-ff hls in.mp4 new-hls
-ff dash in.mp4 new-dash
+oxireel hls in.mp4 new-hls
+oxireel dash in.mp4 new-dash
 ```
 
 다시 인코딩하지 않고 새 폴더에 단일 화질 VOD를 만든다. 재생 목록은 `index.m3u8` 또는 `index.mpd`다. 2초가 지난 뒤 처음 나오는 키프레임에서 나누므로 키프레임 간격이 길면 조각도 길어진다.
@@ -153,9 +155,9 @@ ff dash in.mp4 new-dash
 ## 확인과 복구
 
 ```sh
-ff probe in.mkv                    # 트랙 정보와 길이를 JSON으로 출력
-ff remux in.mp4 faststart.mp4      # 재생 정보를 파일 앞으로 옮김
-ff flatten fragmented.mp4 out.mp4  # 조각난 MP4를 일반 MP4로 변환
+oxireel probe in.mkv                    # 트랙 정보와 길이를 JSON으로 출력
+oxireel remux in.mp4 faststart.mp4      # 재생 정보를 파일 앞으로 옮김
+oxireel flatten fragmented.mp4 out.mp4  # 조각난 MP4를 일반 MP4로 변환
 ```
 
 셋 다 다시 인코딩하지 않는다. `flatten`은 원본의 편집 목록을 보존하지 않는다.
@@ -163,10 +165,10 @@ ff flatten fragmented.mp4 out.mp4  # 조각난 MP4를 일반 MP4로 변환
 ## 개발용 명령
 
 ```sh
-ff decode in.mp4 frames.yuv 0              # 트랙 번호. 표시 순서의 8비트 YUV420p
-ff encode frames.yuv out.mp4 320 180 25    # 너비, 높이, 프레임률
-ff decode-audio in.mp4 out.pcm             # 48kHz 스테레오 16비트 리틀 엔디언 PCM
-ff extract in.mp4 packet.bin 0 10          # 트랙 번호, 패킷 번호. 압축된 데이터 그대로
+oxireel decode in.mp4 frames.yuv 0              # 트랙 번호. 표시 순서의 8비트 YUV420p
+oxireel encode frames.yuv out.mp4 320 180 25    # 너비, 높이, 프레임률
+oxireel decode-audio in.mp4 out.pcm             # 48kHz 스테레오 16비트 리틀 엔디언 PCM
+oxireel extract in.mp4 packet.bin 0 10          # 트랙 번호, 패킷 번호. 압축된 데이터 그대로
 ```
 
 `decode`와 `extract`는 MKV와 WebM도 받는다. 번호는 모두 0부터 센다. `decode`는 편집 목록과 회전 정보를 적용하지 않는다.
@@ -182,7 +184,7 @@ ff extract in.mp4 packet.bin 0 10          # 트랙 번호, 패킷 번호. 압�
 ```rust
 let input = std::io::BufReader::new(std::fs::File::open("in.mov")?);
 let output = std::io::BufWriter::new(std::fs::File::create_new("out.mp4")?);
-ff::encode::convert(input, output, Default::default(), |_done, _total| Ok(()))?;
+oxireel::encode::convert(input, output, Default::default(), |_done, _total| Ok(()))?;
 ```
 
 진행 콜백에서 오류를 반환하면 변환을 중단한다. 출력을 스트림으로 직접 넘긴 경우에는 호출한 쪽에서 만들다 만 출력을 지워야 한다.
@@ -194,19 +196,6 @@ cargo run --release --example compose -- in.mp4 logo.png ko.srt font.ttf out.mp4
 cargo doc --no-deps --open
 ```
 
-Python, Node.js, C에서 `ff`를 호출하는 방법은 [bindings/README.md](../bindings/README.md)에 있다.
+Python, Node.js, C에서 `oxireel`를 호출하는 방법은 [bindings/README.md](../bindings/README.md)에 있다.
 
 AV1, VP9, Opus가 필요 없으면 `--no-default-features`로 빌드해 의존성을 줄일 수 있다. 이때 `webm` 명령과 해당 형식의 입력은 사용할 수 없다.
-
-## 23.0에서 바뀐 명령
-
-| 23.0 | 24.0 |
-|---|---|
-| `import in.mkv out.mp4` | `convert in.mkv out.mp4` |
-| `edit-native` | `edit` |
-| `concat-av` | `concat` |
-| `concat-native --mute out a b` | `concat out a b mute` |
-| `hevc-mp4 in out 28 lean` | `compress in out qp=28` |
-| `transcode`, `transcode-native`, `-i ...` | `convert` |
-
-24.0의 `edit`는 23.0의 `edit`(흑백 변환)와 다른 명령이다. FFmpeg를 호출하던 명령, macOS 하드웨어 인코딩, GPU 필터, BMP와 WAV 처리, RTMP·SRT 송출, `batch`, `mix`, `lean`을 제외한 HEVC 프리셋은 제거했다.

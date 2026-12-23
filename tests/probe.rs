@@ -8,7 +8,7 @@ fn rejects_bad_arguments_and_missing_file() {
         vec!["probe", "missing.mp4"],
         vec!["probe", "x", "y"],
     ] {
-        let out = Command::new(env!("CARGO_BIN_EXE_ff"))
+        let out = Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .args(args)
             .output()
             .unwrap();

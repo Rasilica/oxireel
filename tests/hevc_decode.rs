@@ -1,6 +1,6 @@
 use std::{fs, path::Path, process::Command};
 fn run(dir: &Path, args: &[&str], ok: bool) {
-    let o = Command::new(env!("CARGO_BIN_EXE_ff"))
+    let o = Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .current_dir(dir)
         .args(args)
         .output()
@@ -15,7 +15,7 @@ fn run(dir: &Path, args: &[&str], ok: bool) {
 #[test]
 #[ignore = "requires FFmpeg with x265"]
 fn hevc_matches_ffmpeg_and_hdr_becomes_sdr() {
-    let d = std::env::temp_dir().join(format!("ff-hevc-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("oxireel-hevc-{}", std::process::id()));
     fs::create_dir(&d).unwrap();
     for (depth, pix) in [("8", "yuv420p"), ("10", "yuv420p10le")] {
         let file = format!("{depth}.mp4");

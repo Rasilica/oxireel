@@ -1,4 +1,4 @@
-//! `ff encode` tests require `ffmpeg` on PATH as the reference decoder; `ff` itself is run with an empty PATH.
+//! `oxireel encode` tests require `ffmpeg` on PATH as the reference decoder; `oxireel` itself is run with an empty PATH.
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -21,7 +21,7 @@ impl Dir {
     fn new() -> Self {
         loop {
             let path = std::env::temp_dir().join(format!(
-                "ff-encode-{}-{}",
+                "oxireel-encode-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -127,8 +127,8 @@ fn keyframes(input: &Path) -> usize {
         .count()
 }
 
-fn ff(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+fn oxireel(args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .args(args)
         .env("PATH", "")
         .output()
@@ -136,7 +136,7 @@ fn ff(args: &[&str]) -> Output {
 }
 
 fn encode(input: &Path, output: &Path, width: &str, height: &str, fps: &str) -> Output {
-    ff(&[
+    oxireel(&[
         "encode",
         input.to_str().unwrap(),
         output.to_str().unwrap(),
@@ -205,7 +205,7 @@ fn encodes_probeable_mp4_that_decodes_like_ffmpeg_with_quality() {
     assert!(out.stdout.is_empty(), "{out:?}");
     assert_eq!(dir.names(), ["in.yuv", "out.mp4"]);
 
-    let probe = ff(&["probe", output.to_str().unwrap()]);
+    let probe = oxireel(&["probe", output.to_str().unwrap()]);
     assert_ok(&probe);
     assert_eq!(
         String::from_utf8(probe.stdout).unwrap(),
@@ -216,7 +216,7 @@ fn encodes_probeable_mp4_that_decodes_like_ffmpeg_with_quality() {
     let expected = reference(&output);
     assert_eq!(expected.len(), data.len(), "frame count differs");
     let decoded = dir.path("decoded.yuv");
-    assert_ok(&ff(&[
+    assert_ok(&oxireel(&[
         "decode",
         output.to_str().unwrap(),
         decoded.to_str().unwrap(),
@@ -224,7 +224,7 @@ fn encodes_probeable_mp4_that_decodes_like_ffmpeg_with_quality() {
     ]));
     assert!(
         fs::read(&decoded).unwrap() == expected,
-        "ff decode differs from ffmpeg"
+        "oxireel decode differs from ffmpeg"
     );
 
     let psnr = luma_psnr(&data, &expected);
@@ -288,7 +288,7 @@ fn rejects_non_decimal_numbers_and_wrong_arity_as_usage() {
         &["encode", i, o, "66", "50"][..],
         &["encode", i, o, "66", "50", "5", "extra"],
     ] {
-        assert_usage(&ff(args));
+        assert_usage(&oxireel(args));
     }
     assert_eq!(dir.names(), ["in.yuv"]);
 }

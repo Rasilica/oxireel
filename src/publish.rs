@@ -68,7 +68,7 @@ impl TempDir {
         std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
         loop {
             let id = NEXT.fetch_add(1, Ordering::Relaxed);
-            let path = parent.join(format!(".ff-{}-{id}", std::process::id()));
+            let path = parent.join(format!(".oxireel-{}-{id}", std::process::id()));
             match builder.create(&path) {
                 Ok(()) => return Ok(Self(path)),
                 // Left over from an earlier process with the same id: try the next name.
@@ -82,7 +82,7 @@ impl TempDir {
 impl Drop for TempDir {
     fn drop(&mut self) {
         if let Err(error) = fs::remove_dir_all(&self.0) {
-            eprintln!("ff: could not remove temporary directory: {error}");
+            eprintln!("oxireel: could not remove temporary directory: {error}");
         }
     }
 }

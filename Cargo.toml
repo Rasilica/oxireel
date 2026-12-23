@@ -7,10 +7,12 @@ default-members = ["."]
 nanocodec-encoder = { path = "vendor/nanocodec-encoder" }
 
 [package]
-name = "ff"
+name = "oxireel"
 version = "24.0.0"
 edition = "2024"
 license = "MIT"
+description = "Convert, cut, join and caption video without FFmpeg or GPL code"
+repository = "https://github.com/Rasilica/oxireel"
 publish = false
 
 [features]

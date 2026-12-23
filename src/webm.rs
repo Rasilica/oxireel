@@ -83,8 +83,8 @@ fn header(
         |b| {
             uint(b, &[0x2a, 0xd7, 0xb1], 1_000_000)?;
             element(b, &[0x44, 0x89], &duration.to_be_bytes())?;
-            element(b, &[0x4d, 0x80], b"ff")?;
-            element(b, &[0x57, 0x41], b"ff")
+            element(b, &[0x4d, 0x80], b"oxireel")?;
+            element(b, &[0x57, 0x41], b"oxireel")
         },
         out,
     )?;

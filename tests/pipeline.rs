@@ -1,10 +1,10 @@
-use ff::encode::{ConvertOptions, convert_parallel};
+use oxireel::encode::{ConvertOptions, convert_parallel};
 use std::io::{self, Cursor};
 
 #[test]
 fn cancellation_joins_decoder_and_preserves_error() {
     let mut encoded = Cursor::new(Vec::new());
-    ff::encode::encode(
+    oxireel::encode::encode(
         &vec![96u8; 32 * 32 * 3 / 2 * 40][..],
         &mut encoded,
         32,

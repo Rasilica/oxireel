@@ -1,5 +1,5 @@
 //! `convert` on the container shapes phones, editors and screen recorders write.
-//! FFmpeg builds each input. ff then runs with an empty PATH.
+//! FFmpeg builds each input. oxireel then runs with an empty PATH.
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -13,7 +13,8 @@ const RATE: usize = 48_000;
 struct Dir(PathBuf);
 impl Dir {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("ff-compat-{name}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("oxireel-compat-{name}-{}", std::process::id()));
         fs::create_dir(&dir).unwrap();
         Self(dir)
     }
@@ -26,8 +27,8 @@ impl Dir {
             .unwrap();
         assert!(status.success(), "ffmpeg {args}");
     }
-    fn ff(&self, args: &str) -> Result<String, String> {
-        let out = Command::new(env!("CARGO_BIN_EXE_ff"))
+    fn oxireel(&self, args: &str) -> Result<String, String> {
+        let out = Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&self.0)
             .env("PATH", "")
             .args(args.split_whitespace())
@@ -42,20 +43,20 @@ impl Dir {
     }
     /// Converts `input`, returning display-ordered luma means and 48 kHz left-channel samples.
     fn convert(&self, input: &str, options: &str) -> (Vec<f64>, Vec<i16>) {
-        self.ff(&format!("convert {input} out.mp4 {options}"))
+        self.oxireel(&format!("convert {input} out.mp4 {options}"))
             .unwrap_or_else(|e| panic!("{input}: {e}"));
-        self.ff("decode out.mp4 out.yuv 0").unwrap();
+        self.oxireel("decode out.mp4 out.yuv 0").unwrap();
         let yuv = fs::read(self.0.join("out.yuv")).unwrap();
         let means = yuv
             .chunks(320 * 180 * 3 / 2)
             .map(|f| f[..320 * 180].iter().map(|&v| f64::from(v)).sum::<f64>() / 57_600.)
             .collect();
         // Aligned output must satisfy the strict reader the other commands use.
-        let pcm = match self.ff("decode-audio out.mp4 out.pcm") {
+        let pcm = match self.oxireel("decode-audio out.mp4 out.pcm") {
             Ok(_) => fs::read(self.0.join("out.pcm")).unwrap(),
             Err(_) => Vec::new(),
         };
-        self.ff("concat joined.mp4 out.mp4 out.mp4").unwrap();
+        self.oxireel("concat joined.mp4 out.mp4 out.mp4").unwrap();
         for name in ["out.mp4", "out.yuv", "out.pcm", "joined.mp4"] {
             let _ = fs::remove_file(self.0.join(name));
         }
@@ -209,7 +210,7 @@ fn hevc_converts_from_eight_and_ten_bits() {
         for (a, b) in hevc.iter().zip(&avc) {
             assert!((a - b).abs() < 1., "{format}: {a} {b}");
         }
-        dir.ff(&format!("thumbnail {name} {format}.png 500"))
+        dir.oxireel(&format!("thumbnail {name} {format}.png 500"))
             .unwrap();
     }
 }
@@ -225,9 +226,9 @@ fn thumbnails_of_a_copied_hevc_cut_skip_undecodable_pictures() {
     // The cut starts with a keyframe whose leading pictures refer to the removed part.
     dir.ffmpeg("-ss 0.8 -i full.mp4 -c copy -tag:v hvc1 cut.mp4");
     for ms in [10, 110, 410, 810] {
-        dir.ff(&format!("thumbnail full.mp4 full-{ms}.png {}", ms + 800))
+        dir.oxireel(&format!("thumbnail full.mp4 full-{ms}.png {}", ms + 800))
             .unwrap();
-        dir.ff(&format!("thumbnail cut.mp4 cut-{ms}.png {ms}"))
+        dir.oxireel(&format!("thumbnail cut.mp4 cut-{ms}.png {ms}"))
             .unwrap();
         let read = |name| fs::read(dir.0.join(format!("{name}-{ms}.png"))).unwrap();
         assert!(read("full") == read("cut"), "{ms}");
@@ -259,9 +260,9 @@ fn fragmented_input_names_the_command_to_run() {
         "-f lavfi -i {VIDEO} -f lavfi -i sine=f=440:r=48000:d=2 -c:v libx264 -pix_fmt yuv420p \
          -c:a aac -movflags frag_keyframe+empty_moov in.mp4"
     ));
-    let error = dir.ff("convert in.mp4 out.mp4").unwrap_err();
-    assert!(error.contains("ff flatten"), "{error}");
-    dir.ff("flatten in.mp4 flat.mp4").unwrap();
+    let error = dir.oxireel("convert in.mp4 out.mp4").unwrap_err();
+    assert!(error.contains("oxireel flatten"), "{error}");
+    dir.oxireel("flatten in.mp4 flat.mp4").unwrap();
     let (video, sound) = dir.convert("flat.mp4", "");
     assert_near(video.len(), 62, 2);
     assert_eq!(sound.len(), video.len() * RATE / 30);

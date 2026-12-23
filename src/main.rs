@@ -1,4 +1,4 @@
-use ff::encode::{ConvertOptions, Transition, container};
+use oxireel::encode::{ConvertOptions, Transition, container};
 use std::{
     env,
     ffi::{OsStr, OsString},
@@ -20,14 +20,14 @@ fn run(args: &[OsString]) -> io::Result<()> {
     };
     match (command.to_str().unwrap_or_default(), args) {
         ("--version", []) => {
-            println!("ff {}", env!("CARGO_PKG_VERSION"));
+            println!("oxireel {}", env!("CARGO_PKG_VERSION"));
             Ok(())
         }
         ("probe", [input]) => probe(input),
         ("convert", [input, output, options @ ..]) => convert(input, output, options),
         ("edit", [input, output, start, end, width, height, filters @ ..]) => {
             let (gray, flip, filters) = parse_filters(filters)?;
-            let options = ff::mp4::EditOptions {
+            let options = oxireel::mp4::EditOptions {
                 start_ms: decimal(start)?,
                 end_ms: decimal(end)?,
                 width: decimal(width)?,
@@ -37,7 +37,7 @@ fn run(args: &[OsString]) -> io::Result<()> {
             };
             let input = open(input)?;
             create(output, |writer| {
-                ff::mp4::edit(input, writer, options, filters)
+                oxireel::mp4::edit(input, writer, options, filters)
             })
         }
         ("concat", args) => concat(args),
@@ -51,23 +51,23 @@ fn run(args: &[OsString]) -> io::Result<()> {
                 _ => return Err(usage()),
             };
             let input = open(input)?;
-            create(output, |writer| ff::compress(input, writer, qp))
+            create(output, |writer| oxireel::compress(input, writer, qp))
         }
         ("subtitle", [input, srt, font, output, size]) => {
             let text = String::from_utf8(read(srt, MAX_SUBTITLE)?).map_err(io::Error::other)?;
             let font = read(font, MAX_FONT)?;
-            let layer = ff::subtitles::Subtitles::new(&text, font, decimal(size)?)?;
-            ff::studio::burn(input.as_ref(), output.as_ref(), layer)
+            let layer = oxireel::subtitles::Subtitles::new(&text, font, decimal(size)?)?;
+            oxireel::studio::burn(input.as_ref(), output.as_ref(), layer)
         }
         ("overlay", [input, png, output, x, y, width, opacity, start, end]) => {
-            let layer = ff::studio::Logo::new(
+            let layer = oxireel::studio::Logo::new(
                 png.as_ref(),
                 (decimal(x)?, decimal(y)?),
                 decimal(width)?,
                 decimal(opacity)?,
                 decimal(start)?..decimal(end)?,
             )?;
-            ff::studio::burn(input.as_ref(), output.as_ref(), layer)
+            oxireel::studio::burn(input.as_ref(), output.as_ref(), layer)
         }
         ("transition", [first, second, output, ms, effect]) => {
             let effect = match effect.to_str() {
@@ -76,7 +76,7 @@ fn run(args: &[OsString]) -> io::Result<()> {
                 Some("slideright") => Transition::SlideRight,
                 _ => return Err(usage()),
             };
-            ff::encode::transition(
+            oxireel::encode::transition(
                 first.as_ref(),
                 second.as_ref(),
                 output.as_ref(),
@@ -88,28 +88,28 @@ fn run(args: &[OsString]) -> io::Result<()> {
             let (options, kbps) = bitrate(options)?;
             let effects = audio_options(&options)?;
             let kbps = kbps.unwrap_or(DEFAULT_KBPS);
-            ff::audio::edit(input.as_ref(), output.as_ref(), effects, kbps)
+            oxireel::audio::edit(input.as_ref(), output.as_ref(), effects, kbps)
         }
         ("thumbnail", [input, output, time, width @ ..]) if width.len() <= 1 => {
             let ms = decimal(time)?;
             let width = width.first().map(|v| decimal(v)).transpose()?;
-            let format = ff::thumbnail::format(output.as_ref())?;
+            let format = oxireel::thumbnail::format(output.as_ref())?;
             let input = open(input)?;
             create(output, |writer| {
-                ff::thumbnail::extract(input, writer, ms, width, format)
+                oxireel::thumbnail::extract(input, writer, ms, width, format)
             })
         }
-        ("remux", [input, output]) => ff::mp4::remux(input.as_ref(), output.as_ref()),
+        ("remux", [input, output]) => oxireel::mp4::remux(input.as_ref(), output.as_ref()),
         ("flatten", [input, output]) => {
             let input = open(input)?;
-            create(output, |writer| ff::mp4::flatten(input, writer))
+            create(output, |writer| oxireel::mp4::flatten(input, writer))
         }
-        ("hls", [input, dir]) => ff::mp4::package(input.as_ref(), dir.as_ref(), false),
-        ("dash", [input, dir]) => ff::mp4::package(input.as_ref(), dir.as_ref(), true),
+        ("hls", [input, dir]) => oxireel::mp4::package(input.as_ref(), dir.as_ref(), false),
+        ("dash", [input, dir]) => oxireel::mp4::package(input.as_ref(), dir.as_ref(), true),
         #[cfg(feature = "webm")]
         ("webm", [input, output, threads @ ..]) if threads.len() <= 1 => {
             let threads = threads.first().map_or(Ok(1), |n| decimal(n))?;
-            ff::webm::export(input.as_ref(), output.as_ref(), threads)
+            oxireel::webm::export(input.as_ref(), output.as_ref(), threads)
         }
         ("decode", [input, output, track]) => {
             let track = decimal(track)?;
@@ -119,13 +119,15 @@ fn run(args: &[OsString]) -> io::Result<()> {
         ("decode-audio", [input, output, index @ ..]) if index.len() <= 1 => {
             let index = index.first().map_or(Ok(0), |n| decimal(n))?;
             let input = open(input)?;
-            create(output, |writer| ff::audio::decode(input, writer, index))
+            create(output, |writer| {
+                oxireel::audio::decode(input, writer, index)
+            })
         }
         ("encode", [input, output, width, height, fps]) => {
             let (width, height, fps) = (decimal(width)?, decimal(height)?, decimal(fps)?);
             let input = open(input)?;
             create(output, |writer| {
-                ff::encode::encode(input, writer, width, height, fps)
+                oxireel::encode::encode(input, writer, width, height, fps)
             })
         }
         ("extract", [input, output, track, sample]) => {
@@ -157,7 +159,7 @@ fn probe(path: &OsStr) -> io::Result<()> {
     let json = if container::is_matroska(&mut input)? {
         container::probe(input)?
     } else {
-        ff::mp4::probe(input)?.json()
+        oxireel::mp4::probe(input)?.json()
     };
     writeln!(io::stdout().lock(), "{json}")
 }
@@ -177,7 +179,7 @@ fn concat(args: &[OsString]) -> io::Result<()> {
         (false, Some(_)) => return Err(usage()),
     };
     let inputs: Vec<_> = inputs.iter().map(PathBuf::from).collect();
-    ff::encode::concat(&inputs, output.as_ref(), kbps)
+    oxireel::encode::concat(&inputs, output.as_ref(), kbps)
 }
 
 /// Never overwrites `output`, and removes the file it created if writing fails.
@@ -190,7 +192,7 @@ fn create(
     if result.is_err() {
         drop(writer);
         if let Err(error) = fs::remove_file(output) {
-            eprintln!("ff: could not remove partial output: {error}");
+            eprintln!("oxireel: could not remove partial output: {error}");
         }
     }
     result
@@ -204,8 +206,8 @@ fn decimal<T: FromStr>(arg: &OsStr) -> io::Result<T> {
         .ok_or_else(usage)
 }
 
-fn parse_filters(args: &[OsString]) -> io::Result<(bool, bool, ff::mp4::Filters)> {
-    use ff::mp4::{Filters, Sampling};
+fn parse_filters(args: &[OsString]) -> io::Result<(bool, bool, oxireel::mp4::Filters)> {
+    use oxireel::mp4::{Filters, Sampling};
     let mut f = Filters::default();
     let mut seen = std::collections::HashSet::new();
     for arg in args {
@@ -273,7 +275,7 @@ fn convert(input: &OsStr, output: &OsStr, args: &[OsString]) -> io::Result<()> {
             ("bitrate", Some(n)) => options.bitrate = Some(decimal(OsStr::new(n))?),
             ("qp", Some(n)) => options.qp = Some(decimal(OsStr::new(n))?),
             ("preset", Some(s)) => {
-                use ff::encode::Preset;
+                use oxireel::encode::Preset;
                 options.preset = Some(match s {
                     "fast" => Preset::Fast,
                     "balanced" => Preset::Balanced,
@@ -308,9 +310,9 @@ fn convert(input: &OsStr, output: &OsStr, args: &[OsString]) -> io::Result<()> {
     }
     create(output, |writer| {
         if parallel {
-            ff::encode::convert_parallel(reader, writer, options, report)
+            oxireel::encode::convert_parallel(reader, writer, options, report)
         } else {
-            ff::encode::convert(reader, writer, options, report)
+            oxireel::encode::convert(reader, writer, options, report)
         }
     })
 }
@@ -331,8 +333,8 @@ fn bitrate(args: &[OsString]) -> io::Result<(Vec<OsString>, Option<u32>)> {
     Ok((rest, rate))
 }
 
-fn audio_options(args: &[OsString]) -> io::Result<ff::audio::Effects> {
-    let mut fx = ff::audio::Effects::default();
+fn audio_options(args: &[OsString]) -> io::Result<oxireel::audio::Effects> {
+    let mut fx = oxireel::audio::Effects::default();
     let mut seen = std::collections::HashSet::new();
     for arg in args {
         let token = arg.to_str().ok_or_else(usage)?;
@@ -358,7 +360,7 @@ fn audio_options(args: &[OsString]) -> io::Result<ff::audio::Effects> {
 fn usage() -> io::Error {
     io::Error::new(
         io::ErrorKind::InvalidInput,
-        "usage: ff <command> ...
+        "usage: oxireel <command> ...
 
 Run convert first. The other commands expect its constant-rate H.264/AAC MP4.
   convert IN OUT.mp4 [mute] [gray] [cabac] [qp=0..51|bitrate=KBPS] [preset=fast|balanced|quality]
@@ -399,7 +401,7 @@ fn main() -> ExitCode {
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("ff: {error}");
+            eprintln!("oxireel: {error}");
             ExitCode::FAILURE
         }
     }

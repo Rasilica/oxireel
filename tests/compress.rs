@@ -12,7 +12,7 @@ const FRAMES: usize = 26;
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
 fn keeps_frames_and_audio_for_unaligned_idrs_and_bframes() {
-    let dir = std::env::temp_dir().join(format!("ff-compress-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-compress-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let ffmpeg = |args: &[&str]| run_ffmpeg(&dir, args);
     moving_box(&dir, "in.mp4", 80);
@@ -129,7 +129,7 @@ fn decoded(dir: &Path, name: &str) -> Vec<u8> {
 }
 
 fn compress(dir: &Path, input: &str, output: &str) -> Vec<u8> {
-    let result = Command::new(env!("CARGO_BIN_EXE_ff"))
+    let result = Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .env("PATH", "")
         .current_dir(dir)
         .args(["compress", input, output])
@@ -146,7 +146,7 @@ fn compress(dir: &Path, input: &str, output: &str) -> Vec<u8> {
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
 fn ignores_a_sparse_trailing_free_atom_over_one_gib() {
-    let dir = std::env::temp_dir().join(format!("ff-compress-padded-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-compress-padded-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // 49 frames at 1 fps with closed IDRs every 4 frames, B-frames and AAC.
     run_ffmpeg(
@@ -230,7 +230,7 @@ const CADENCE_FRAMES: usize = 9 * IDR_GROUP + 3;
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
 fn keeps_frames_and_audio_for_nine_idr_groups_and_a_short_tail() {
-    let dir = std::env::temp_dir().join(format!("ff-compress-cadence-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-compress-cadence-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // 111 frames at 1 fps: closed 12-frame IDR groups with B-frames, plus AAC.
     let input = [
@@ -308,7 +308,7 @@ fn keeps_frames_and_audio_for_nine_idr_groups_and_a_short_tail() {
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
 fn output_is_deterministic_across_gops_for_different_motion() {
-    let dir = std::env::temp_dir().join(format!("ff-compress-twice-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-compress-twice-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // 26 frames at 2 fps span four 4 s GOPs; only the box speed differs.
     let mut outputs = Vec::new();
@@ -366,7 +366,7 @@ fn phase_frame(index: usize) -> Vec<u8> {
 #[test]
 #[ignore = "requires FFmpeg with libx264"]
 fn keeps_every_frame_in_order_across_content_changes_and_an_unpaired_last_key() {
-    let dir = std::env::temp_dir().join(format!("ff-compress-phases-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-compress-phases-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let raw: Vec<u8> = (0..PHASE_FRAMES).flat_map(phase_frame).collect();
     fs::write(dir.join("in.yuv"), raw).unwrap();
@@ -444,7 +444,7 @@ fn check_samples(dir: &Path, output: &str, bytes: &[u8], width: usize, height: u
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
 fn quality_range_keys_and_ntsc_audio() {
-    let dir = std::env::temp_dir().join(format!("ff-compress-qp-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-compress-qp-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let audio = |name: &str| {
         run_ffmpeg(
@@ -468,7 +468,7 @@ fn quality_range_keys_and_ntsc_audio() {
         "4.04",
     );
     let run = |options: &[&str], output: &str| {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .env("PATH", "")
             .current_dir(&dir)
             .args(["compress", "in.mp4", output])

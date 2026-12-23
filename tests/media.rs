@@ -14,7 +14,7 @@ impl Dir {
     fn new() -> Self {
         loop {
             let path = std::env::temp_dir().join(format!(
-                "ff-media-{}-{}",
+                "oxireel-media-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -82,7 +82,7 @@ fn fixture(path: &Path, audio: bool) {
 }
 
 fn cli(args: &[&OsStr]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .args(args)
         .output()
         .unwrap()
@@ -446,7 +446,7 @@ fn native_remux_handles_both_moov_positions_without_ffmpeg() {
     assert!(atom_before(&front, b"moov", b"mdat"));
     for (input, name) in [(&tail, "tail-out.mp4"), (&front, "front-out.mp4")] {
         let output = dir.path(name);
-        let out = Command::new(env!("CARGO_BIN_EXE_ff"))
+        let out = Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .args([OsStr::new("remux"), input.as_os_str(), output.as_os_str()])
             .env("PATH", "")
             .output()

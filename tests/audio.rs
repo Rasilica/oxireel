@@ -14,7 +14,7 @@ impl Dir {
     fn new() -> Self {
         loop {
             let path = std::env::temp_dir().join(format!(
-                "ff-audio-{}-{}",
+                "oxireel-audio-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -83,7 +83,7 @@ fn fixture(path: &Path, audio: bool) {
 }
 
 fn cli(args: &[&OsStr]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .env("PATH", "")
         .args(args)
         .output()

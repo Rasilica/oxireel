@@ -392,7 +392,7 @@ mod tests {
             .unwrap();
         let original = source.into_inner();
         let dir = std::env::temp_dir().join(format!(
-            "ff-replace-{}-{}",
+            "oxireel-replace-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

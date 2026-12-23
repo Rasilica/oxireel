@@ -1,18 +1,18 @@
 use std::{fs, io::Cursor, process::Command};
 #[test]
 fn timed_overlay() {
-    let dir = std::env::temp_dir().join(format!("ff-layer-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-layer-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let mut video = Cursor::new(Vec::new());
     let mut black = vec![128; 64 * 64 * 3 / 2];
     black[..4096].fill(16);
-    ff::encode::encode(&black.repeat(25)[..], &mut video, 64, 64, 25).unwrap();
+    oxireel::encode::encode(&black.repeat(25)[..], &mut video, 64, 64, 25).unwrap();
     fs::write(dir.join("in.mp4"), video.into_inner()).unwrap();
     image::RgbaImage::from_pixel(8, 8, image::Rgba([255, 255, 255, 128]))
         .save(dir.join("a.png"))
         .unwrap();
     let run = |end: &str| {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .current_dir(&dir)
             .env("PATH", "")
             .args([
@@ -31,11 +31,12 @@ fn timed_overlay() {
     );
     assert!(!run("800").status.success());
     let mut raw = Vec::new();
-    ff::decode::decode(fs::File::open(dir.join("out.mp4")).unwrap(), &mut raw, 0).unwrap();
-    let logo = |x| ff::studio::Logo::new(&dir.join("a.png"), (x, 8), 16, 100, 0..1000).unwrap();
+    oxireel::decode::decode(fs::File::open(dir.join("out.mp4")).unwrap(), &mut raw, 0).unwrap();
+    let logo =
+        |x| oxireel::studio::Logo::new(&dir.join("a.png"), (x, 8), 16, 100, 0..1000).unwrap();
     let input = dir.join("in.mp4");
     let output = dir.join("layers.mp4");
-    let mut project = ff::studio::Project::default()
+    let mut project = oxireel::studio::Project::default()
         .with_layer(logo(1))
         .with_layer(logo(33));
     assert!(
@@ -57,7 +58,7 @@ fn timed_overlay() {
         .unwrap();
     assert_eq!(last, 25);
     let mut layered = Vec::new();
-    ff::decode::decode(fs::File::open(output).unwrap(), &mut layered, 0).unwrap();
+    oxireel::decode::decode(fs::File::open(output).unwrap(), &mut layered, 0).unwrap();
     for x in [8, 40] {
         assert!(layered[16 * 64 + x].abs_diff(126) < 12)
     }

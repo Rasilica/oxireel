@@ -26,7 +26,7 @@ fn packets(path: &Path, track: &str) -> Vec<String> {
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
 fn native_vod_keeps_b_frames_and_aac() {
-    let dir = std::env::temp_dir().join(format!("ff-vod-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-vod-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let input = dir.join("in.mp4");
     assert!(
@@ -60,7 +60,7 @@ fn native_vod_keeps_b_frames_and_aac() {
     );
     for op in ["hls", "dash"] {
         assert!(
-            Command::new(env!("CARGO_BIN_EXE_ff"))
+            Command::new(env!("CARGO_BIN_EXE_oxireel"))
                 .env("PATH", "")
                 .arg(op)
                 .arg(&input)
@@ -96,7 +96,7 @@ const FRAME: usize = SIDE * SIDE * 3 / 2;
 const FRAMES: usize = 125;
 
 fn setup(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("ff-vod-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("oxireel-vod-{name}-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // Luma shifts every frame so no two frames match.
     let raw: Vec<u8> = (0..FRAMES)
@@ -110,7 +110,7 @@ fn setup(name: &str) -> PathBuf {
             })
         })
         .collect();
-    ff::encode::encode(
+    oxireel::encode::encode(
         &raw[..],
         fs::File::create_new(dir.join("i.mp4")).unwrap(),
         SIDE as u32,
@@ -122,7 +122,7 @@ fn setup(name: &str) -> PathBuf {
 }
 
 fn run(dir: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .current_dir(dir)
         .env("PATH", "")
         .args(args)

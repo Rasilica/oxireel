@@ -1,4 +1,4 @@
-//! `ff decode` tests require `ffmpeg` on PATH with the libx264 encoder; `ff` itself is run with an empty PATH.
+//! `oxireel decode` tests require `ffmpeg` on PATH with the libx264 encoder; `oxireel` itself is run with an empty PATH.
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -13,7 +13,7 @@ impl Dir {
     fn new() -> Self {
         loop {
             let path = std::env::temp_dir().join(format!(
-                "ff-decode-{}-{}",
+                "oxireel-decode-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -115,8 +115,8 @@ fn reference(input: &Path) -> Vec<u8> {
     fs::read(raw).unwrap()
 }
 
-fn ff(input: &Path, output: &Path, track: &str) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+fn oxireel(input: &Path, output: &Path, track: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .arg("decode")
         .arg(input)
         .arg(output)
@@ -140,7 +140,7 @@ fn assert_matches_ffmpeg(encode: fn(&Path)) {
     const FRAME: usize = 128 * 96 * 3 / 2;
     assert!(!expected.is_empty() && expected.len().is_multiple_of(FRAME));
 
-    let out = ff(&input, &output, "0");
+    let out = oxireel(&input, &output, "0");
     assert!(
         out.status.success(),
         "{}",
@@ -176,7 +176,7 @@ fn rejects_a_track_that_does_not_exist_without_creating_output() {
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
     encode_baseline(&input);
     for track in ["1", "4294967295"] {
-        assert_failed(&ff(&input, &output, track));
+        assert_failed(&oxireel(&input, &output, track));
         assert_eq!(dir.names(), ["in.mp4"], "track {track}");
     }
 }
@@ -188,7 +188,7 @@ fn rejects_non_decimal_track_as_usage() {
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
     encode_baseline(&input);
     for track in ["", "+0", "-1", "0.0", "4294967296"] {
-        let out = ff(&input, &output, track);
+        let out = oxireel(&input, &output, track);
         assert_failed(&out);
         assert!(
             String::from_utf8_lossy(&out.stderr).contains("usage"),
@@ -205,7 +205,7 @@ fn never_overwrites_an_existing_output() {
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
     encode_baseline(&input);
     fs::write(&output, b"keep me").unwrap();
-    assert_failed(&ff(&input, &output, "0"));
+    assert_failed(&oxireel(&input, &output, "0"));
     assert_eq!(fs::read(&output).unwrap(), b"keep me");
 }
 
@@ -217,12 +217,12 @@ fn truncated_input_fails_and_removes_the_partial_output() {
     encode_b_frames(&input);
     let bytes = fs::read(&input).unwrap();
     fs::write(&input, &bytes[..bytes.len() / 2]).unwrap();
-    assert_failed(&ff(&input, &output, "0"));
+    assert_failed(&oxireel(&input, &output, "0"));
     assert_eq!(dir.names(), ["in.mp4"]);
 }
 
 fn convert(input: &Path, output: &Path, options: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .arg("convert")
         .arg(input)
         .arg(output)
@@ -244,7 +244,7 @@ fn audio_hashes(input: &Path) -> Vec<u8> {
 }
 
 fn edit(input: &Path, output: &Path, args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_ff"))
+    Command::new(env!("CARGO_BIN_EXE_oxireel"))
         .arg("edit")
         .arg(input)
         .arg(output)
@@ -496,7 +496,7 @@ fn concat_keeps_the_order_and_can_drop_the_sound() {
         b.to_str().unwrap(),
     ]);
     let run = |opts: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_ff"))
+        Command::new(env!("CARGO_BIN_EXE_oxireel"))
             .arg("concat")
             .arg(&out)
             .arg(&a)
@@ -640,6 +640,6 @@ fn edit_rejects_mismatched_audio_duration() {
 fn missing_input_fails_without_creating_output() {
     let dir = Dir::new();
     let output = dir.path("out.yuv");
-    assert_failed(&ff(&dir.path("missing.mp4"), &output, "0"));
+    assert_failed(&oxireel(&dir.path("missing.mp4"), &output, "0"));
     assert!(dir.names().is_empty());
 }
