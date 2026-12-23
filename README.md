@@ -40,7 +40,7 @@ cargo test --release --locked
 cargo test --release --locked -- --include-ignored   # FFmpeg 필요
 ```
 
-모든 테스트는 Apple Silicon macOS에서 실행했습니다. Windows와 Linux에서는 최근 변경을 확인하지 않았습니다.
+FFmpeg가 필요 없는 테스트는 macOS, Windows, Linux에서 통과했습니다. FFmpeg로 결과를 대조하는 나머지 테스트는 Apple Silicon macOS에서만 실행했습니다.
 
 ## 라이선스
 
