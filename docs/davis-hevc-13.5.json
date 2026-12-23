@@ -1,0 +1,2962 @@
+{
+  "metadata": {
+    "cpu": "Apple M4 Pro",
+    "ff": "13.5.0",
+    "ff_sha256": "96c6307d70f1a2706ceb4f3d684f05546e7213fc0f4c253f65b25577da9bb1c5",
+    "ffmpeg": "7.1",
+    "libx265": "3.5+115-3cf6c1e53",
+    "python": "3.13.5",
+    "source": "https://davischallenge.org/davis2017/code.html",
+    "trainval_480p_zip_sha256": "e3d0b5b77c3d031b000a19e0e25e3e2cac65d183755601bc2cf066df1a2aa492",
+    "test_dev_480p_zip_sha256": "a704b8badc5d3ca3fdccb7e416a0df5d02f5787c2a14eebe0e1b1254cb867d4b",
+    "input": "first up to 32 frames per scene, 25 fps silent libx264 fast CRF 18 yuv420p",
+    "native": "hevc-mp4 28 motion",
+    "reference": "libx265 medium, per-scene PSNR match",
+    "control": "sorted scene filenames [::10], x265 keyint=30:min-keyint=30:scenecut=0"
+  },
+  "baseline": {
+    "repeats": 3,
+    "minimum": 100,
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "ff_binary": "target/release/ff",
+    "psnr_tolerance_db": 0.15,
+    "summary": {
+      "matched": 120,
+      "unmatched": 0,
+      "failed": 0,
+      "duplicates": 0,
+      "median_ff_over_x265": {
+        "seconds": 1.931749175906948,
+        "rss_mib": 0.32812190640827843,
+        "bytes": 1.4495852773013964
+      }
+    },
+    "rows": [
+      {
+        "source": "aerobatics.mp4",
+        "sha256": "6c04eb1ceb73039ce7f2aacb05fbd4b9817283833eae527afaa2fa5df929952e",
+        "ff": {
+          "seconds": 1.1067533750319853,
+          "rss_mib": 66.296875,
+          "bytes": 411691,
+          "psnr": 40.387436,
+          "ssim": 0.972678
+        },
+        "x265": {
+          "seconds": 0.5749545419821516,
+          "rss_mib": 202.0625,
+          "bytes": 297210,
+          "psnr": 40.335668,
+          "ssim": 0.971954
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": 0.0517680000000027,
+        "status": "matched"
+      },
+      {
+        "source": "bear.mp4",
+        "sha256": "4a4bd454903f059ad88bebd862170b32143dd6ecfd4b4bf92c535472718c22bd",
+        "ff": {
+          "seconds": 0.9071814169874415,
+          "rss_mib": 68.546875,
+          "bytes": 428788,
+          "psnr": 36.956983,
+          "ssim": 0.966222
+        },
+        "x265": {
+          "seconds": 0.4531888330238871,
+          "rss_mib": 199.65625,
+          "bytes": 222277,
+          "psnr": 36.958892,
+          "ssim": 0.965544
+        },
+        "crf": 27.0,
+        "frames": 32,
+        "psnr_delta": -0.001908999999997718,
+        "status": "matched"
+      },
+      {
+        "source": "bike-packing.mp4",
+        "sha256": "76edb6e267c3ba69571371a64f201acfa926ed95a3455ec734681b882ed63565",
+        "ff": {
+          "seconds": 1.0363190000061877,
+          "rss_mib": 73.765625,
+          "bytes": 500570,
+          "psnr": 39.565983,
+          "ssim": 0.977513
+        },
+        "x265": {
+          "seconds": 0.549042291007936,
+          "rss_mib": 210.890625,
+          "bytes": 302426,
+          "psnr": 39.565831,
+          "ssim": 0.976053
+        },
+        "crf": 24.0,
+        "frames": 32,
+        "psnr_delta": 0.00015199999999992997,
+        "status": "matched"
+      },
+      {
+        "source": "blackswan.mp4",
+        "sha256": "bfc154dab9e9c0ad57da34475a937f462073c367a2d0f4e24848b2951132ee3e",
+        "ff": {
+          "seconds": 1.0985198330017738,
+          "rss_mib": 69.734375,
+          "bytes": 501583,
+          "psnr": 38.944818,
+          "ssim": 0.965196
+        },
+        "x265": {
+          "seconds": 0.5718693329836242,
+          "rss_mib": 200.0,
+          "bytes": 358422,
+          "psnr": 38.939671,
+          "ssim": 0.963689
+        },
+        "crf": 24.6,
+        "frames": 32,
+        "psnr_delta": 0.005147000000000901,
+        "status": "matched"
+      },
+      {
+        "source": "bmx-bumps.mp4",
+        "sha256": "c3620c0f98e0d98485405eabb8869fe75c9031321cde23b523c37739bc776764",
+        "ff": {
+          "seconds": 0.9744121250114404,
+          "rss_mib": 64.6875,
+          "bytes": 411363,
+          "psnr": 38.438062,
+          "ssim": 0.959726
+        },
+        "x265": {
+          "seconds": 0.6550262499949895,
+          "rss_mib": 203.25,
+          "bytes": 279551,
+          "psnr": 38.408178,
+          "ssim": 0.961406
+        },
+        "crf": 25.6,
+        "frames": 32,
+        "psnr_delta": 0.029884000000002686,
+        "status": "matched"
+      },
+      {
+        "source": "bmx-trees.mp4",
+        "sha256": "a80c61f85871c20f69a40c10fd416a662e52b6296dcfb669af7458a07c9ed64d",
+        "ff": {
+          "seconds": 0.9062012499780394,
+          "rss_mib": 63.875,
+          "bytes": 432359,
+          "psnr": 40.71636,
+          "ssim": 0.971858
+        },
+        "x265": {
+          "seconds": 0.6522726659895852,
+          "rss_mib": 198.9375,
+          "bytes": 358421,
+          "psnr": 40.862835,
+          "ssim": 0.973581
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": -0.14647499999999525,
+        "status": "matched"
+      },
+      {
+        "source": "boat.mp4",
+        "sha256": "daee9a79c0a97209d660c91f3c317ad0b032558651fcd10adac468e8e56627ca",
+        "ff": {
+          "seconds": 0.753639375034254,
+          "rss_mib": 65.109375,
+          "bytes": 322194,
+          "psnr": 39.122635,
+          "ssim": 0.963608
+        },
+        "x265": {
+          "seconds": 0.43680354102980345,
+          "rss_mib": 200.765625,
+          "bytes": 188424,
+          "psnr": 39.089219,
+          "ssim": 0.963058
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": 0.033416000000002555,
+        "status": "matched"
+      },
+      {
+        "source": "boxing-fisheye.mp4",
+        "sha256": "f23ee541fdaff6b65092ef26660b93ad98bc7b67fa56046e518ac9e8a5a6610b",
+        "ff": {
+          "seconds": 0.7679035000037402,
+          "rss_mib": 64.75,
+          "bytes": 396915,
+          "psnr": 39.932429,
+          "ssim": 0.97658
+        },
+        "x265": {
+          "seconds": 0.422313834016677,
+          "rss_mib": 201.640625,
+          "bytes": 262995,
+          "psnr": 39.951441,
+          "ssim": 0.977466
+        },
+        "crf": 24.4,
+        "frames": 32,
+        "psnr_delta": -0.01901200000000358,
+        "status": "matched"
+      },
+      {
+        "source": "breakdance-flare.mp4",
+        "sha256": "870f04ae9555408802ebf0dd3ecef5ff344e10621bdd12ddd7d1db2da26529f3",
+        "ff": {
+          "seconds": 0.8217422089655884,
+          "rss_mib": 67.15625,
+          "bytes": 404052,
+          "psnr": 37.014822,
+          "ssim": 0.947755
+        },
+        "x265": {
+          "seconds": 0.38267862499924377,
+          "rss_mib": 200.3125,
+          "bytes": 214334,
+          "psnr": 37.015945,
+          "ssim": 0.949569
+        },
+        "crf": 26.7,
+        "frames": 32,
+        "psnr_delta": -0.001122999999999763,
+        "status": "matched"
+      },
+      {
+        "source": "breakdance.mp4",
+        "sha256": "6432f1e2f3d3c167df4588141871ae7eff959693b53d832e36fb4cf71ea815e3",
+        "ff": {
+          "seconds": 1.0848044169833884,
+          "rss_mib": 70.046875,
+          "bytes": 661662,
+          "psnr": 38.258871,
+          "ssim": 0.977573
+        },
+        "x265": {
+          "seconds": 0.3599155840347521,
+          "rss_mib": 202.3125,
+          "bytes": 413289,
+          "psnr": 38.240271,
+          "ssim": 0.974595
+        },
+        "crf": 23.9,
+        "frames": 32,
+        "psnr_delta": 0.018599999999999284,
+        "status": "matched"
+      },
+      {
+        "source": "bus.mp4",
+        "sha256": "ec491a716ce70430ea1303e942d69bb6ed54a68ef1e79306388336bdab851dd7",
+        "ff": {
+          "seconds": 0.6682845000177622,
+          "rss_mib": 64.640625,
+          "bytes": 314696,
+          "psnr": 39.510389,
+          "ssim": 0.965752
+        },
+        "x265": {
+          "seconds": 0.3076528750243597,
+          "rss_mib": 199.953125,
+          "bytes": 164665,
+          "psnr": 39.505342,
+          "ssim": 0.967279
+        },
+        "crf": 25.2,
+        "frames": 32,
+        "psnr_delta": 0.005047000000004687,
+        "status": "matched"
+      },
+      {
+        "source": "camel.mp4",
+        "sha256": "6aaa4ef90d43e59c7985bfc8a6c13e7d2bf07513c3a335d9bdd759a1449d3bc6",
+        "ff": {
+          "seconds": 0.7692072500358336,
+          "rss_mib": 68.5625,
+          "bytes": 458878,
+          "psnr": 37.321321,
+          "ssim": 0.962762
+        },
+        "x265": {
+          "seconds": 0.30376962502487004,
+          "rss_mib": 199.828125,
+          "bytes": 245378,
+          "psnr": 37.373132,
+          "ssim": 0.962914
+        },
+        "crf": 26.1,
+        "frames": 32,
+        "psnr_delta": -0.05181100000000072,
+        "status": "matched"
+      },
+      {
+        "source": "car-race.mp4",
+        "sha256": "b176362f97e907fbe1afa17f0892db9a9157ad7736e0ce2420a2b0b67b7f7025",
+        "ff": {
+          "seconds": 0.5612240409827791,
+          "rss_mib": 61.34375,
+          "bytes": 338084,
+          "psnr": 40.881723,
+          "ssim": 0.982801
+        },
+        "x265": {
+          "seconds": 0.3075196660356596,
+          "rss_mib": 199.625,
+          "bytes": 246581,
+          "psnr": 40.877346,
+          "ssim": 0.983491
+        },
+        "crf": 23.9,
+        "frames": 31,
+        "psnr_delta": 0.004376999999998077,
+        "status": "matched"
+      },
+      {
+        "source": "car-roundabout.mp4",
+        "sha256": "a783c7c8fc736e0f4662936ae41b594d7f5201020880d6aca585b606f1f941c5",
+        "ff": {
+          "seconds": 0.747326290991623,
+          "rss_mib": 66.8125,
+          "bytes": 457245,
+          "psnr": 38.810058,
+          "ssim": 0.972012
+        },
+        "x265": {
+          "seconds": 0.3644303749897517,
+          "rss_mib": 199.890625,
+          "bytes": 305162,
+          "psnr": 38.806062,
+          "ssim": 0.972332
+        },
+        "crf": 24.2,
+        "frames": 32,
+        "psnr_delta": 0.003996000000000777,
+        "status": "matched"
+      },
+      {
+        "source": "car-shadow.mp4",
+        "sha256": "bacef49c1fa04e2bebbba30a15bfa448c7c65052c86d3eb2bea039d5a8f0350b",
+        "ff": {
+          "seconds": 0.6759109159465879,
+          "rss_mib": 67.84375,
+          "bytes": 299420,
+          "psnr": 40.301405,
+          "ssim": 0.97109
+        },
+        "x265": {
+          "seconds": 0.3292045409907587,
+          "rss_mib": 202.4375,
+          "bytes": 210192,
+          "psnr": 40.267222,
+          "ssim": 0.970682
+        },
+        "crf": 24.4,
+        "frames": 32,
+        "psnr_delta": 0.03418300000000585,
+        "status": "matched"
+      },
+      {
+        "source": "car-turn.mp4",
+        "sha256": "e380a89cbb49fbec7533db3fdc7b932dbe71e5df3540d3faa6d200dcce5c26ef",
+        "ff": {
+          "seconds": 0.6044768749852665,
+          "rss_mib": 65.734375,
+          "bytes": 264315,
+          "psnr": 39.586268,
+          "ssim": 0.964803
+        },
+        "x265": {
+          "seconds": 0.2660882080090232,
+          "rss_mib": 200.796875,
+          "bytes": 158788,
+          "psnr": 39.656361,
+          "ssim": 0.964607
+        },
+        "crf": 25.6,
+        "frames": 32,
+        "psnr_delta": -0.07009299999999996,
+        "status": "matched"
+      },
+      {
+        "source": "carousel.mp4",
+        "sha256": "53bd34cc9c982ccd7168c6966e93ee168c6c21f7138c48864f6e6ef482dd77d7",
+        "ff": {
+          "seconds": 1.5868565000128,
+          "rss_mib": 73.140625,
+          "bytes": 1300716,
+          "psnr": 35.84867,
+          "ssim": 0.945357
+        },
+        "x265": {
+          "seconds": 0.5541748749674298,
+          "rss_mib": 205.859375,
+          "bytes": 901871,
+          "psnr": 35.823141,
+          "ssim": 0.945827
+        },
+        "crf": 23.4,
+        "frames": 32,
+        "psnr_delta": 0.025528999999998803,
+        "status": "matched"
+      },
+      {
+        "source": "cat-girl.mp4",
+        "sha256": "2fc384ff2bebd9cd708b5b99d80f4c07837b1eb7b10436164f5a8bf9c2ace1e3",
+        "ff": {
+          "seconds": 0.9470042079919949,
+          "rss_mib": 66.25,
+          "bytes": 657503,
+          "psnr": 39.577803,
+          "ssim": 0.974373
+        },
+        "x265": {
+          "seconds": 0.8585486669908278,
+          "rss_mib": 210.859375,
+          "bytes": 527366,
+          "psnr": 39.533408,
+          "ssim": 0.974589
+        },
+        "crf": 22.5,
+        "frames": 32,
+        "psnr_delta": 0.04439500000000152,
+        "status": "matched"
+      },
+      {
+        "source": "cats-car.mp4",
+        "sha256": "e2ff0267d030c36fba74dd6af6a61144211fc6358f54d218f53e27ba11e052a7",
+        "ff": {
+          "seconds": 0.8357977499836124,
+          "rss_mib": 66.84375,
+          "bytes": 522656,
+          "psnr": 39.599035,
+          "ssim": 0.97367
+        },
+        "x265": {
+          "seconds": 0.4465254999813624,
+          "rss_mib": 212.046875,
+          "bytes": 344049,
+          "psnr": 39.563244,
+          "ssim": 0.974308
+        },
+        "crf": 24.0,
+        "frames": 32,
+        "psnr_delta": 0.03579100000000324,
+        "status": "matched"
+      },
+      {
+        "source": "chamaleon.mp4",
+        "sha256": "aedf3362b8d23ad1cf09a1ff009c383e27c3b5158b6460abf0df832545dc8bd4",
+        "ff": {
+          "seconds": 0.7832919159554876,
+          "rss_mib": 67.59375,
+          "bytes": 528340,
+          "psnr": 38.699459,
+          "ssim": 0.976775
+        },
+        "x265": {
+          "seconds": 0.43103675002930686,
+          "rss_mib": 199.625,
+          "bytes": 366673,
+          "psnr": 38.699185,
+          "ssim": 0.977179
+        },
+        "crf": 24.0,
+        "frames": 32,
+        "psnr_delta": 0.00027399999999744296,
+        "status": "matched"
+      },
+      {
+        "source": "classic-car.mp4",
+        "sha256": "5583c57f7876ddd94c8b3aefede7b8a771672e45da2bf7fc9979bba62089039a",
+        "ff": {
+          "seconds": 1.045687917037867,
+          "rss_mib": 69.046875,
+          "bytes": 665933,
+          "psnr": 38.934877,
+          "ssim": 0.971622
+        },
+        "x265": {
+          "seconds": 0.5030120420269668,
+          "rss_mib": 205.65625,
+          "bytes": 594308,
+          "psnr": 38.880946,
+          "ssim": 0.971877
+        },
+        "crf": 22.3,
+        "frames": 32,
+        "psnr_delta": 0.05393099999999862,
+        "status": "matched"
+      },
+      {
+        "source": "color-run.mp4",
+        "sha256": "2beae4f488c7267dba3e712111d51e4a44691d65217431542f3fbaf62c53e20a",
+        "ff": {
+          "seconds": 0.663448250037618,
+          "rss_mib": 63.875,
+          "bytes": 307885,
+          "psnr": 42.691894,
+          "ssim": 0.981217
+        },
+        "x265": {
+          "seconds": 0.3772983329836279,
+          "rss_mib": 202.5,
+          "bytes": 239831,
+          "psnr": 42.712024,
+          "ssim": 0.981584
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": -0.020130000000001758,
+        "status": "matched"
+      },
+      {
+        "source": "cows.mp4",
+        "sha256": "2fcab667c57debc47ef937db51127b6ba8045996562b26addd6439cc3b1a2fec",
+        "ff": {
+          "seconds": 0.793173291021958,
+          "rss_mib": 68.84375,
+          "bytes": 504570,
+          "psnr": 36.08394,
+          "ssim": 0.965444
+        },
+        "x265": {
+          "seconds": 0.30319350003264844,
+          "rss_mib": 200.890625,
+          "bytes": 261937,
+          "psnr": 36.019466,
+          "ssim": 0.963748
+        },
+        "crf": 27.0,
+        "frames": 32,
+        "psnr_delta": 0.06447399999999703,
+        "status": "matched"
+      },
+      {
+        "source": "crossing.mp4",
+        "sha256": "31b8c3efa2fd3b6250d1d6bd6d02651b999994e88e3cb1a2f1685b0279ceb35a",
+        "ff": {
+          "seconds": 0.7027694170246832,
+          "rss_mib": 70.0625,
+          "bytes": 404432,
+          "psnr": 39.077886,
+          "ssim": 0.980835
+        },
+        "x265": {
+          "seconds": 0.27426062495214865,
+          "rss_mib": 199.515625,
+          "bytes": 198824,
+          "psnr": 39.030271,
+          "ssim": 0.978787
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": 0.04761500000000041,
+        "status": "matched"
+      },
+      {
+        "source": "dance-jump.mp4",
+        "sha256": "772384a3d132f339a867eff36651692305de548620856b607e6543c44847e696",
+        "ff": {
+          "seconds": 0.7758710829657502,
+          "rss_mib": 66.578125,
+          "bytes": 436454,
+          "psnr": 38.648285,
+          "ssim": 0.957026
+        },
+        "x265": {
+          "seconds": 0.3887604170013219,
+          "rss_mib": 202.25,
+          "bytes": 296814,
+          "psnr": 38.633258,
+          "ssim": 0.960762
+        },
+        "crf": 25.0,
+        "frames": 32,
+        "psnr_delta": 0.015027000000003454,
+        "status": "matched"
+      },
+      {
+        "source": "dance-twirl.mp4",
+        "sha256": "77093ee31e7dd548e708e1357b136be88ba0fa780cabce63578b5c96ce5c6c2b",
+        "ff": {
+          "seconds": 0.7623132080188952,
+          "rss_mib": 66.75,
+          "bytes": 492348,
+          "psnr": 38.736489,
+          "ssim": 0.959751
+        },
+        "x265": {
+          "seconds": 0.41378662502393126,
+          "rss_mib": 205.21875,
+          "bytes": 397006,
+          "psnr": 38.693376,
+          "ssim": 0.962665
+        },
+        "crf": 23.9,
+        "frames": 32,
+        "psnr_delta": 0.04311299999999818,
+        "status": "matched"
+      },
+      {
+        "source": "dancing.mp4",
+        "sha256": "22c30ed0211d9635dcf6095367d1260a568c190c92a8debf8ae4b28129dcdd36",
+        "ff": {
+          "seconds": 1.1224192919908091,
+          "rss_mib": 71.21875,
+          "bytes": 908016,
+          "psnr": 38.382389,
+          "ssim": 0.970022
+        },
+        "x265": {
+          "seconds": 0.502685833023861,
+          "rss_mib": 201.359375,
+          "bytes": 689464,
+          "psnr": 38.342732,
+          "ssim": 0.969042
+        },
+        "crf": 22.2,
+        "frames": 32,
+        "psnr_delta": 0.03965700000000538,
+        "status": "matched"
+      },
+      {
+        "source": "deer.mp4",
+        "sha256": "b932f94474e8143ef2b0079b884a1ab072d90a83cea0e2f4d4145cd022679247",
+        "ff": {
+          "seconds": 0.5416779170045629,
+          "rss_mib": 60.9375,
+          "bytes": 156699,
+          "psnr": 43.343181,
+          "ssim": 0.97549
+        },
+        "x265": {
+          "seconds": 0.28176454204367474,
+          "rss_mib": 202.015625,
+          "bytes": 109308,
+          "psnr": 43.364364,
+          "ssim": 0.97623
+        },
+        "crf": 24.6,
+        "frames": 32,
+        "psnr_delta": -0.021183000000000618,
+        "status": "matched"
+      },
+      {
+        "source": "disc-jockey.mp4",
+        "sha256": "061e622d710cce4138dbe38cbb46cf7ef6fc10de49a81fcd629a5e99d82913ad",
+        "ff": {
+          "seconds": 0.5770590000320226,
+          "rss_mib": 66.90625,
+          "bytes": 88548,
+          "psnr": 48.381087,
+          "ssim": 0.991626
+        },
+        "x265": {
+          "seconds": 0.3588059169705957,
+          "rss_mib": 242.0625,
+          "bytes": 79414,
+          "psnr": 48.418583,
+          "ssim": 0.991947
+        },
+        "crf": 23.9,
+        "frames": 32,
+        "psnr_delta": -0.03749599999999731,
+        "status": "matched"
+      },
+      {
+        "source": "dog-agility.mp4",
+        "sha256": "563f1c8345f3d007d1a3e6a8c1eb6f7bfca6c63779622df4f1dcd1f28c64b8b9",
+        "ff": {
+          "seconds": 0.642628124973271,
+          "rss_mib": 66.453125,
+          "bytes": 429778,
+          "psnr": 39.413942,
+          "ssim": 0.976306
+        },
+        "x265": {
+          "seconds": 0.3363762079970911,
+          "rss_mib": 184.484375,
+          "bytes": 278886,
+          "psnr": 39.404978,
+          "ssim": 0.977079
+        },
+        "crf": 23.3,
+        "frames": 25,
+        "psnr_delta": 0.008963999999998862,
+        "status": "matched"
+      },
+      {
+        "source": "dog-gooses.mp4",
+        "sha256": "f658459aae884b79ea66aa5791bd274b68d5b78d617e3318301dd62c4e3233c1",
+        "ff": {
+          "seconds": 0.7089771669707261,
+          "rss_mib": 68.265625,
+          "bytes": 325583,
+          "psnr": 38.254736,
+          "ssim": 0.948389
+        },
+        "x265": {
+          "seconds": 0.26094491698313504,
+          "rss_mib": 197.59375,
+          "bytes": 157950,
+          "psnr": 38.265731,
+          "ssim": 0.952552
+        },
+        "crf": 26.5,
+        "frames": 32,
+        "psnr_delta": -0.010995000000001198,
+        "status": "matched"
+      },
+      {
+        "source": "dog.mp4",
+        "sha256": "e344da96c9ac5a6d53be9b58edbac84c1aaa7199c7e2a54d402c1d1e12fcf0e2",
+        "ff": {
+          "seconds": 0.8079274999909103,
+          "rss_mib": 66.53125,
+          "bytes": 565324,
+          "psnr": 38.543662,
+          "ssim": 0.96123
+        },
+        "x265": {
+          "seconds": 0.4473017919808626,
+          "rss_mib": 199.015625,
+          "bytes": 461893,
+          "psnr": 38.507365,
+          "ssim": 0.962035
+        },
+        "crf": 23.9,
+        "frames": 32,
+        "psnr_delta": 0.03629699999999758,
+        "status": "matched"
+      },
+      {
+        "source": "dogs-jump.mp4",
+        "sha256": "1249fe96659631adbb52a3a68a5ed8474dfd65d825792d0ca1e742a6ddedaeea",
+        "ff": {
+          "seconds": 0.5261451250407845,
+          "rss_mib": 63.34375,
+          "bytes": 208970,
+          "psnr": 42.771873,
+          "ssim": 0.978037
+        },
+        "x265": {
+          "seconds": 0.28617824998218566,
+          "rss_mib": 204.421875,
+          "bytes": 126971,
+          "psnr": 42.746669,
+          "ssim": 0.977779
+        },
+        "crf": 24.7,
+        "frames": 32,
+        "psnr_delta": 0.025204000000002225,
+        "status": "matched"
+      },
+      {
+        "source": "dogs-scale.mp4",
+        "sha256": "1622ea896bdd5786b0fe6cf507ed1582f97c163111cf4089fdef38af0fe6ef5e",
+        "ff": {
+          "seconds": 0.6975722089991905,
+          "rss_mib": 62.859375,
+          "bytes": 312988,
+          "psnr": 42.359332,
+          "ssim": 0.978229
+        },
+        "x265": {
+          "seconds": 0.3804287909879349,
+          "rss_mib": 204.28125,
+          "bytes": 239764,
+          "psnr": 42.383908,
+          "ssim": 0.978547
+        },
+        "crf": 23.4,
+        "frames": 32,
+        "psnr_delta": -0.024575999999996156,
+        "status": "matched"
+      },
+      {
+        "source": "drift-chicane.mp4",
+        "sha256": "32cc77d56a74646290db9fa4b44053af83fb78120884e85a2f4f5ff9b10556cb",
+        "ff": {
+          "seconds": 0.47795204096473753,
+          "rss_mib": 66.703125,
+          "bytes": 188166,
+          "psnr": 42.486602,
+          "ssim": 0.978149
+        },
+        "x265": {
+          "seconds": 0.24309054197510704,
+          "rss_mib": 203.734375,
+          "bytes": 106513,
+          "psnr": 42.426723,
+          "ssim": 0.976338
+        },
+        "crf": 25.0,
+        "frames": 32,
+        "psnr_delta": 0.05987899999999513,
+        "status": "matched"
+      },
+      {
+        "source": "drift-straight.mp4",
+        "sha256": "433f978d91d899aa59d0f4492b07314989a7b4d75436702d22994d7570d45055",
+        "ff": {
+          "seconds": 0.715160499967169,
+          "rss_mib": 65.96875,
+          "bytes": 446770,
+          "psnr": 39.76439,
+          "ssim": 0.978839
+        },
+        "x265": {
+          "seconds": 0.43958470900543034,
+          "rss_mib": 203.8125,
+          "bytes": 383559,
+          "psnr": 39.754169,
+          "ssim": 0.978854
+        },
+        "crf": 23.5,
+        "frames": 32,
+        "psnr_delta": 0.010221000000001368,
+        "status": "matched"
+      },
+      {
+        "source": "drift-turn.mp4",
+        "sha256": "7bb5f594d9553d7a0a52c5716b06ee4ca92862f44c2051f359ff4a508af37593",
+        "ff": {
+          "seconds": 0.7155395830050111,
+          "rss_mib": 63.65625,
+          "bytes": 360606,
+          "psnr": 40.032392,
+          "ssim": 0.966651
+        },
+        "x265": {
+          "seconds": 0.3953024579677731,
+          "rss_mib": 205.703125,
+          "bytes": 286559,
+          "psnr": 40.013884,
+          "ssim": 0.969628
+        },
+        "crf": 25.2,
+        "frames": 32,
+        "psnr_delta": 0.018508000000004188,
+        "status": "matched"
+      },
+      {
+        "source": "drone.mp4",
+        "sha256": "dbe28ff35eebe48a09871b2321de792cadeea102dba7447b37c66a3b5f14050d",
+        "ff": {
+          "seconds": 0.6916213750373572,
+          "rss_mib": 67.53125,
+          "bytes": 330080,
+          "psnr": 42.015281,
+          "ssim": 0.982267
+        },
+        "x265": {
+          "seconds": 0.400229916034732,
+          "rss_mib": 200.90625,
+          "bytes": 258446,
+          "psnr": 42.035654,
+          "ssim": 0.982195
+        },
+        "crf": 23.4,
+        "frames": 32,
+        "psnr_delta": -0.02037299999999931,
+        "status": "matched"
+      },
+      {
+        "source": "elephant.mp4",
+        "sha256": "a77e3da4777a43538b2a188e7627d52199737a61c11d513e7a0ba647e5426886",
+        "ff": {
+          "seconds": 0.6554306249599904,
+          "rss_mib": 67.765625,
+          "bytes": 341295,
+          "psnr": 38.453555,
+          "ssim": 0.966274
+        },
+        "x265": {
+          "seconds": 0.2826472080196254,
+          "rss_mib": 199.375,
+          "bytes": 195975,
+          "psnr": 38.435509,
+          "ssim": 0.964578
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": 0.01804599999999823,
+        "status": "matched"
+      },
+      {
+        "source": "flamingo.mp4",
+        "sha256": "9b968f2b57fa82b998be66f6a3c78fab3d8051f62b90193c5e492af6ab36e2b8",
+        "ff": {
+          "seconds": 0.8109947919729166,
+          "rss_mib": 68.546875,
+          "bytes": 489353,
+          "psnr": 38.435737,
+          "ssim": 0.961488
+        },
+        "x265": {
+          "seconds": 0.3556837090291083,
+          "rss_mib": 200.328125,
+          "bytes": 324548,
+          "psnr": 38.464492,
+          "ssim": 0.961254
+        },
+        "crf": 25.1,
+        "frames": 32,
+        "psnr_delta": -0.028754999999996755,
+        "status": "matched"
+      },
+      {
+        "source": "giant-slalom.mp4",
+        "sha256": "34d29408e3ed4f90bb3b2f10a76220bc17a6127d2e90e6a5247acace4b3365ad",
+        "ff": {
+          "seconds": 0.37916775001212955,
+          "rss_mib": 61.59375,
+          "bytes": 108865,
+          "psnr": 45.049738,
+          "ssim": 0.985743
+        },
+        "x265": {
+          "seconds": 0.20043283299310133,
+          "rss_mib": 198.4375,
+          "bytes": 56360,
+          "psnr": 45.078705,
+          "ssim": 0.985259
+        },
+        "crf": 24.6,
+        "frames": 32,
+        "psnr_delta": -0.02896700000000152,
+        "status": "matched"
+      },
+      {
+        "source": "girl-dog.mp4",
+        "sha256": "f461535f7037ec9e692c5ec5bfff5cbe3c0c27286b9436e0d2fee794817e4d01",
+        "ff": {
+          "seconds": 0.8795571249793284,
+          "rss_mib": 69.859375,
+          "bytes": 586454,
+          "psnr": 36.949208,
+          "ssim": 0.948948
+        },
+        "x265": {
+          "seconds": 0.36978787498082966,
+          "rss_mib": 200.46875,
+          "bytes": 425980,
+          "psnr": 36.926078,
+          "ssim": 0.953557
+        },
+        "crf": 24.9,
+        "frames": 32,
+        "psnr_delta": 0.02313000000000187,
+        "status": "matched"
+      },
+      {
+        "source": "goat.mp4",
+        "sha256": "f0ffd077e88245be92b2d97055ed3429f305487e6fba50cc128eec887df786d0",
+        "ff": {
+          "seconds": 0.8390864589600824,
+          "rss_mib": 70.125,
+          "bytes": 560469,
+          "psnr": 37.344317,
+          "ssim": 0.966714
+        },
+        "x265": {
+          "seconds": 0.3740714999730699,
+          "rss_mib": 202.046875,
+          "bytes": 385829,
+          "psnr": 37.313307,
+          "ssim": 0.967998
+        },
+        "crf": 24.8,
+        "frames": 32,
+        "psnr_delta": 0.031009999999994875,
+        "status": "matched"
+      },
+      {
+        "source": "gold-fish.mp4",
+        "sha256": "8b23ed3b6dad50881debdae5bdbf8698490bc82bccf509f764edabc4a2a025e9",
+        "ff": {
+          "seconds": 0.5640084159676917,
+          "rss_mib": 64.25,
+          "bytes": 230149,
+          "psnr": 42.47888,
+          "ssim": 0.974758
+        },
+        "x265": {
+          "seconds": 0.31517754204105586,
+          "rss_mib": 200.375,
+          "bytes": 159165,
+          "psnr": 42.466262,
+          "ssim": 0.975872
+        },
+        "crf": 24.5,
+        "frames": 32,
+        "psnr_delta": 0.012617999999996243,
+        "status": "matched"
+      },
+      {
+        "source": "golf.mp4",
+        "sha256": "da55051a8428f304ce7b2add059b1fb69fe422ff2e8c500ee4e326bde3ffdbe1",
+        "ff": {
+          "seconds": 1.0721537920180708,
+          "rss_mib": 70.5625,
+          "bytes": 899532,
+          "psnr": 35.376401,
+          "ssim": 0.934891
+        },
+        "x265": {
+          "seconds": 0.5294188329717144,
+          "rss_mib": 204.40625,
+          "bytes": 725267,
+          "psnr": 35.332879,
+          "ssim": 0.935899
+        },
+        "crf": 24.3,
+        "frames": 32,
+        "psnr_delta": 0.04352200000000295,
+        "status": "matched"
+      },
+      {
+        "source": "guitar-violin.mp4",
+        "sha256": "0689c2f3c8bfbeb88fdffe0838cf6a812f5c87c02526c680d31600641870c050",
+        "ff": {
+          "seconds": 0.5502505000331439,
+          "rss_mib": 63.59375,
+          "bytes": 227216,
+          "psnr": 42.747942,
+          "ssim": 0.981377
+        },
+        "x265": {
+          "seconds": 0.30107587500242516,
+          "rss_mib": 204.4375,
+          "bytes": 161666,
+          "psnr": 42.786744,
+          "ssim": 0.982561
+        },
+        "crf": 24.2,
+        "frames": 32,
+        "psnr_delta": -0.038801999999996895,
+        "status": "matched"
+      },
+      {
+        "source": "gym.mp4",
+        "sha256": "84342855e2643d56367483f690e4475edec3721164d7c97444c208d1d960c923",
+        "ff": {
+          "seconds": 0.6169987079920247,
+          "rss_mib": 66.53125,
+          "bytes": 292617,
+          "psnr": 41.481232,
+          "ssim": 0.976572
+        },
+        "x265": {
+          "seconds": 0.2893163750413805,
+          "rss_mib": 203.25,
+          "bytes": 169563,
+          "psnr": 41.492092,
+          "ssim": 0.978083
+        },
+        "crf": 24.7,
+        "frames": 32,
+        "psnr_delta": -0.01086000000000098,
+        "status": "matched"
+      },
+      {
+        "source": "helicopter.mp4",
+        "sha256": "037c2e2c7b480ee3b128c9104798b71f9837fa9b4f1a5f040a488f205b823f82",
+        "ff": {
+          "seconds": 0.5131346249836497,
+          "rss_mib": 63.421875,
+          "bytes": 187343,
+          "psnr": 41.661416,
+          "ssim": 0.970312
+        },
+        "x265": {
+          "seconds": 0.275672540999949,
+          "rss_mib": 199.40625,
+          "bytes": 111373,
+          "psnr": 41.666829,
+          "ssim": 0.972252
+        },
+        "crf": 25.7,
+        "frames": 32,
+        "psnr_delta": -0.005412999999997226,
+        "status": "matched"
+      },
+      {
+        "source": "hike.mp4",
+        "sha256": "9615bab9113c0dacd044cc007a598498ef0cd2fa61db86ec722d6eaa75967077",
+        "ff": {
+          "seconds": 0.8193204160197638,
+          "rss_mib": 69.6875,
+          "bytes": 523943,
+          "psnr": 35.701242,
+          "ssim": 0.960869
+        },
+        "x265": {
+          "seconds": 0.34126866701990366,
+          "rss_mib": 202.34375,
+          "bytes": 273247,
+          "psnr": 35.766603,
+          "ssim": 0.962326
+        },
+        "crf": 27.0,
+        "frames": 32,
+        "psnr_delta": -0.06536100000000289,
+        "status": "matched"
+      },
+      {
+        "source": "hockey.mp4",
+        "sha256": "64eed81e2c49ae0f15f9e3a9192b2a8e3deab479783295578dba753ac6175623",
+        "ff": {
+          "seconds": 0.5617202919675037,
+          "rss_mib": 63.484375,
+          "bytes": 213580,
+          "psnr": 41.08106,
+          "ssim": 0.972195
+        },
+        "x265": {
+          "seconds": 0.2772934169624932,
+          "rss_mib": 199.96875,
+          "bytes": 124341,
+          "psnr": 41.088518,
+          "ssim": 0.97304
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": -0.007457999999999743,
+        "status": "matched"
+      },
+      {
+        "source": "horsejump-high.mp4",
+        "sha256": "637209aa84dbb247d48aa6f9ee4b4d4e471826cc1b5146fd705beae4169b2de8",
+        "ff": {
+          "seconds": 0.7342610830091871,
+          "rss_mib": 65.40625,
+          "bytes": 433239,
+          "psnr": 39.21892,
+          "ssim": 0.965839
+        },
+        "x265": {
+          "seconds": 0.35526229097740725,
+          "rss_mib": 201.78125,
+          "bytes": 312330,
+          "psnr": 39.226468,
+          "ssim": 0.967629
+        },
+        "crf": 24.0,
+        "frames": 32,
+        "psnr_delta": -0.007547999999999888,
+        "status": "matched"
+      },
+      {
+        "source": "horsejump-low.mp4",
+        "sha256": "0a15bd18b67c16c09893ebb238a4cb1c5b28264a0e1fbe18cc70482481e61eaf",
+        "ff": {
+          "seconds": 0.8757151250028983,
+          "rss_mib": 69.1875,
+          "bytes": 564479,
+          "psnr": 36.99975,
+          "ssim": 0.950323
+        },
+        "x265": {
+          "seconds": 0.402512792032212,
+          "rss_mib": 201.1875,
+          "bytes": 369450,
+          "psnr": 36.954139,
+          "ssim": 0.952306
+        },
+        "crf": 25.2,
+        "frames": 32,
+        "psnr_delta": 0.045611000000000956,
+        "status": "matched"
+      },
+      {
+        "source": "horsejump-stick.mp4",
+        "sha256": "27610e3a95997708e2ce320004fab08f2f67c6361cc939d95623873648b934ee",
+        "ff": {
+          "seconds": 0.8551875830162317,
+          "rss_mib": 67.046875,
+          "bytes": 541997,
+          "psnr": 37.722023,
+          "ssim": 0.96393
+        },
+        "x265": {
+          "seconds": 0.39522854099050164,
+          "rss_mib": 201.265625,
+          "bytes": 351700,
+          "psnr": 37.717712,
+          "ssim": 0.965173
+        },
+        "crf": 24.9,
+        "frames": 32,
+        "psnr_delta": 0.004311000000001286,
+        "status": "matched"
+      },
+      {
+        "source": "hoverboard.mp4",
+        "sha256": "83678509aabf62467d3d5593e16ae9d8f24fbb44fb61b35e1392e53449c6a0cc",
+        "ff": {
+          "seconds": 0.5516163750435226,
+          "rss_mib": 63.171875,
+          "bytes": 177816,
+          "psnr": 43.071931,
+          "ssim": 0.979655
+        },
+        "x265": {
+          "seconds": 0.3053777079912834,
+          "rss_mib": 201.5,
+          "bytes": 145993,
+          "psnr": 43.057271,
+          "ssim": 0.97977
+        },
+        "crf": 24.2,
+        "frames": 32,
+        "psnr_delta": 0.01465999999999923,
+        "status": "matched"
+      },
+      {
+        "source": "india.mp4",
+        "sha256": "041ee2bb2a559b5c532353b84eca3173b072192aeccbb6aec189c22fff301de6",
+        "ff": {
+          "seconds": 0.6811203749966808,
+          "rss_mib": 66.171875,
+          "bytes": 379182,
+          "psnr": 40.678854,
+          "ssim": 0.973531
+        },
+        "x265": {
+          "seconds": 0.3476035000057891,
+          "rss_mib": 201.953125,
+          "bytes": 284219,
+          "psnr": 40.665321,
+          "ssim": 0.974064
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": 0.01353300000000246,
+        "status": "matched"
+      },
+      {
+        "source": "judo.mp4",
+        "sha256": "825862d07191d8da3267451b3dbb681f0cf10ef65513264ed84a533cc3706bda",
+        "ff": {
+          "seconds": 0.4214879999635741,
+          "rss_mib": 62.5,
+          "bytes": 188034,
+          "psnr": 44.893454,
+          "ssim": 0.989104
+        },
+        "x265": {
+          "seconds": 0.25088504201266915,
+          "rss_mib": 200.90625,
+          "bytes": 100900,
+          "psnr": 44.909463,
+          "ssim": 0.988543
+        },
+        "crf": 23.8,
+        "frames": 32,
+        "psnr_delta": -0.016009000000003937,
+        "status": "matched"
+      },
+      {
+        "source": "kid-football.mp4",
+        "sha256": "7ed0f79d44dfc1eee38d823a6c039314fa62f1a96ae3dc2ea3a51bc0419bf841",
+        "ff": {
+          "seconds": 0.5724076249753125,
+          "rss_mib": 61.4375,
+          "bytes": 293726,
+          "psnr": 42.278074,
+          "ssim": 0.982261
+        },
+        "x265": {
+          "seconds": 0.37009995797416195,
+          "rss_mib": 202.921875,
+          "bytes": 215665,
+          "psnr": 42.274278,
+          "ssim": 0.982948
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": 0.0037959999999941374,
+        "status": "matched"
+      },
+      {
+        "source": "kite-surf.mp4",
+        "sha256": "9f071ceee985025a56c0be538b5d50d1efba7b20854b4bfd1db710b367f7e377",
+        "ff": {
+          "seconds": 0.8929633750231005,
+          "rss_mib": 65.375,
+          "bytes": 519303,
+          "psnr": 40.12768,
+          "ssim": 0.961482
+        },
+        "x265": {
+          "seconds": 0.4723505000001751,
+          "rss_mib": 201.609375,
+          "bytes": 447344,
+          "psnr": 40.122861,
+          "ssim": 0.962224
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": 0.004818999999997686,
+        "status": "matched"
+      },
+      {
+        "source": "kite-walk.mp4",
+        "sha256": "77610a9683031577ce6d2891e4db40287766478185fde4904795c918700b87c7",
+        "ff": {
+          "seconds": 0.6091804159805179,
+          "rss_mib": 62.890625,
+          "bytes": 297057,
+          "psnr": 40.941503,
+          "ssim": 0.962352
+        },
+        "x265": {
+          "seconds": 0.3540417499607429,
+          "rss_mib": 202.125,
+          "bytes": 192423,
+          "psnr": 40.916105,
+          "ssim": 0.962935
+        },
+        "crf": 24.8,
+        "frames": 32,
+        "psnr_delta": 0.02539799999999559,
+        "status": "matched"
+      },
+      {
+        "source": "koala.mp4",
+        "sha256": "bd1dfc06f9e5878178f36f612c5cea26862fd0c15e76a4ffb44f26df7e2e9a0e",
+        "ff": {
+          "seconds": 0.6623211249825545,
+          "rss_mib": 63.828125,
+          "bytes": 338270,
+          "psnr": 41.666275,
+          "ssim": 0.979088
+        },
+        "x265": {
+          "seconds": 0.4564399169757962,
+          "rss_mib": 202.21875,
+          "bytes": 261969,
+          "psnr": 41.652786,
+          "ssim": 0.979326
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": 0.013488999999999862,
+        "status": "matched"
+      },
+      {
+        "source": "lab-coat.mp4",
+        "sha256": "463629f7ecb184020f4901c0afbb47596cc8caf95f45da71eb781199e6cea701",
+        "ff": {
+          "seconds": 0.8215692499652505,
+          "rss_mib": 68.921875,
+          "bytes": 501827,
+          "psnr": 39.185115,
+          "ssim": 0.966735
+        },
+        "x265": {
+          "seconds": 0.42561124998610467,
+          "rss_mib": 202.796875,
+          "bytes": 426267,
+          "psnr": 39.149939,
+          "ssim": 0.96623
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": 0.035175999999999874,
+        "status": "matched"
+      },
+      {
+        "source": "lady-running.mp4",
+        "sha256": "d7f6ef40f08587b14e7c8cba36a8402d95423edff94f84c4e86c0333f1d2e3cf",
+        "ff": {
+          "seconds": 0.6464829170145094,
+          "rss_mib": 61.15625,
+          "bytes": 301213,
+          "psnr": 42.119615,
+          "ssim": 0.981138
+        },
+        "x265": {
+          "seconds": 0.36126591596985236,
+          "rss_mib": 203.484375,
+          "bytes": 260130,
+          "psnr": 42.134919,
+          "ssim": 0.981263
+        },
+        "crf": 23.4,
+        "frames": 32,
+        "psnr_delta": -0.015303999999993323,
+        "status": "matched"
+      },
+      {
+        "source": "libby.mp4",
+        "sha256": "b34a08f43987ae16592d10ca1922d238ac26f32bc8d2326ab1f3eba86d11301b",
+        "ff": {
+          "seconds": 0.7503152079880238,
+          "rss_mib": 67.34375,
+          "bytes": 441534,
+          "psnr": 40.187045,
+          "ssim": 0.963585
+        },
+        "x265": {
+          "seconds": 0.5008109590271488,
+          "rss_mib": 200.90625,
+          "bytes": 365732,
+          "psnr": 40.150246,
+          "ssim": 0.963749
+        },
+        "crf": 24.7,
+        "frames": 32,
+        "psnr_delta": 0.03679899999999492,
+        "status": "matched"
+      },
+      {
+        "source": "lindy-hop.mp4",
+        "sha256": "6e77fdc748e7ee37031f8ee3ac14d0c0964b371f70d16dbeec2d89c3ffc6316d",
+        "ff": {
+          "seconds": 0.7912757089943625,
+          "rss_mib": 65.953125,
+          "bytes": 405990,
+          "psnr": 40.475381,
+          "ssim": 0.973746
+        },
+        "x265": {
+          "seconds": 0.3586416660109535,
+          "rss_mib": 203.875,
+          "bytes": 273662,
+          "psnr": 40.46283,
+          "ssim": 0.973458
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": 0.012551000000001977,
+        "status": "matched"
+      },
+      {
+        "source": "loading.mp4",
+        "sha256": "3911947886371aad3e09f53abca81d6e5e69b244dbe39bc1a081975313115cf6",
+        "ff": {
+          "seconds": 0.6829010000219569,
+          "rss_mib": 67.921875,
+          "bytes": 372688,
+          "psnr": 40.429618,
+          "ssim": 0.980356
+        },
+        "x265": {
+          "seconds": 0.3431251249858178,
+          "rss_mib": 201.21875,
+          "bytes": 258655,
+          "psnr": 40.418077,
+          "ssim": 0.980935
+        },
+        "crf": 24.4,
+        "frames": 32,
+        "psnr_delta": 0.011541000000001134,
+        "status": "matched"
+      },
+      {
+        "source": "lock.mp4",
+        "sha256": "c7608988e2b083c28725ba40e6ac6f73a3da1d2d310c522fff2c8d6d9d98ed21",
+        "ff": {
+          "seconds": 0.590702582965605,
+          "rss_mib": 61.109375,
+          "bytes": 219554,
+          "psnr": 43.488121,
+          "ssim": 0.975216
+        },
+        "x265": {
+          "seconds": 0.3658601659699343,
+          "rss_mib": 201.796875,
+          "bytes": 151219,
+          "psnr": 43.48721,
+          "ssim": 0.975987
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": 0.0009110000000021046,
+        "status": "matched"
+      },
+      {
+        "source": "longboard.mp4",
+        "sha256": "6fde75b27c195ee01be45607834394cfc836c65b7e32b648bf3fef41f46599b6",
+        "ff": {
+          "seconds": 0.8894773329957388,
+          "rss_mib": 66.796875,
+          "bytes": 698311,
+          "psnr": 39.514862,
+          "ssim": 0.974238
+        },
+        "x265": {
+          "seconds": 0.5584394159959629,
+          "rss_mib": 201.25,
+          "bytes": 635533,
+          "psnr": 39.513643,
+          "ssim": 0.974121
+        },
+        "crf": 22.4,
+        "frames": 32,
+        "psnr_delta": 0.001218999999998971,
+        "status": "matched"
+      },
+      {
+        "source": "lucia.mp4",
+        "sha256": "cab3c22b8620f27000bba292165d20fc2fbfd074967f4f924d5202da6771507d",
+        "ff": {
+          "seconds": 0.7970243750023656,
+          "rss_mib": 67.3125,
+          "bytes": 491971,
+          "psnr": 37.555852,
+          "ssim": 0.966692
+        },
+        "x265": {
+          "seconds": 0.3422437079716474,
+          "rss_mib": 199.5625,
+          "bytes": 298560,
+          "psnr": 37.603063,
+          "ssim": 0.965916
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": -0.04721099999999723,
+        "status": "matched"
+      },
+      {
+        "source": "mallard-fly.mp4",
+        "sha256": "b6a4aa305642bf1fb5b98c7cca7c445044ab78058594bc16cbabb262d64bb9e4",
+        "ff": {
+          "seconds": 0.7962954580434598,
+          "rss_mib": 69.890625,
+          "bytes": 530340,
+          "psnr": 37.741485,
+          "ssim": 0.968027
+        },
+        "x265": {
+          "seconds": 0.4161084159859456,
+          "rss_mib": 203.203125,
+          "bytes": 380118,
+          "psnr": 37.694176,
+          "ssim": 0.965219
+        },
+        "crf": 25.0,
+        "frames": 32,
+        "psnr_delta": 0.04730899999999849,
+        "status": "matched"
+      },
+      {
+        "source": "mallard-water.mp4",
+        "sha256": "735c5362ab21012769d0c4b3ce4022fc74095522a54e40e1f602be7858df46ef",
+        "ff": {
+          "seconds": 1.1999109580065124,
+          "rss_mib": 67.328125,
+          "bytes": 971659,
+          "psnr": 38.909664,
+          "ssim": 0.971372
+        },
+        "x265": {
+          "seconds": 0.5695238749613054,
+          "rss_mib": 199.609375,
+          "bytes": 875886,
+          "psnr": 38.857515,
+          "ssim": 0.970666
+        },
+        "crf": 21.9,
+        "frames": 32,
+        "psnr_delta": 0.052149,
+        "status": "matched"
+      },
+      {
+        "source": "man-bike.mp4",
+        "sha256": "58cc59f9e9ef4ec9ec019b8ed5662612f2ee1516b3a4ed3391a13e8ff7809991",
+        "ff": {
+          "seconds": 0.3847904999856837,
+          "rss_mib": 57.09375,
+          "bytes": 174796,
+          "psnr": 44.662755,
+          "ssim": 0.986483
+        },
+        "x265": {
+          "seconds": 0.30142004101071507,
+          "rss_mib": 202.765625,
+          "bytes": 144822,
+          "psnr": 44.674079,
+          "ssim": 0.986621
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": -0.011324000000001888,
+        "status": "matched"
+      },
+      {
+        "source": "mbike-trick.mp4",
+        "sha256": "d5b42bcceab0f9af71ae7de7deb2ce690a62839bc4d2bfa98e47fc718e95102c",
+        "ff": {
+          "seconds": 0.4854067909764126,
+          "rss_mib": 65.109375,
+          "bytes": 188645,
+          "psnr": 41.54874,
+          "ssim": 0.977958
+        },
+        "x265": {
+          "seconds": 0.2555220000213012,
+          "rss_mib": 200.984375,
+          "bytes": 117218,
+          "psnr": 41.530171,
+          "ssim": 0.977922
+        },
+        "crf": 25.2,
+        "frames": 32,
+        "psnr_delta": 0.01856899999999939,
+        "status": "matched"
+      },
+      {
+        "source": "miami-surf.mp4",
+        "sha256": "b0367014b4b02938ae20c62cbdbe060e299105ad9256fcaec8642cdb4eb85b0a",
+        "ff": {
+          "seconds": 0.4943377079907805,
+          "rss_mib": 60.84375,
+          "bytes": 192302,
+          "psnr": 44.291439,
+          "ssim": 0.983585
+        },
+        "x265": {
+          "seconds": 0.3480881249997765,
+          "rss_mib": 203.765625,
+          "bytes": 179963,
+          "psnr": 44.332716,
+          "ssim": 0.984294
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": -0.041277000000000896,
+        "status": "matched"
+      },
+      {
+        "source": "monkeys-trees.mp4",
+        "sha256": "4885717fef8bd35292a4d9a14f5712294936501bfcb23cb11e4ed5899523c5e9",
+        "ff": {
+          "seconds": 0.9154303329996765,
+          "rss_mib": 72.03125,
+          "bytes": 691593,
+          "psnr": 34.239847,
+          "ssim": 0.964236
+        },
+        "x265": {
+          "seconds": 0.301604041014798,
+          "rss_mib": 202.3125,
+          "bytes": 323595,
+          "psnr": 34.15645,
+          "ssim": 0.962217
+        },
+        "crf": 27.0,
+        "frames": 32,
+        "psnr_delta": 0.08339699999999794,
+        "status": "matched"
+      },
+      {
+        "source": "motocross-bumps.mp4",
+        "sha256": "a196fde912ada9c80ab019bc9848777861eaf43e11bc0fec7d7e2fa45d836495",
+        "ff": {
+          "seconds": 0.6309224999858998,
+          "rss_mib": 65.34375,
+          "bytes": 290176,
+          "psnr": 40.180352,
+          "ssim": 0.960067
+        },
+        "x265": {
+          "seconds": 0.3248993339948356,
+          "rss_mib": 199.203125,
+          "bytes": 200498,
+          "psnr": 40.201055,
+          "ssim": 0.962295
+        },
+        "crf": 25.1,
+        "frames": 32,
+        "psnr_delta": -0.020702999999997473,
+        "status": "matched"
+      },
+      {
+        "source": "motocross-jump.mp4",
+        "sha256": "ad1db4aaf55fe9d8b17148604572023b713cb2225bc71d4043c0e06c3c3e4f3b",
+        "ff": {
+          "seconds": 0.8623748749960214,
+          "rss_mib": 67.3125,
+          "bytes": 410696,
+          "psnr": 42.393953,
+          "ssim": 0.976609
+        },
+        "x265": {
+          "seconds": 0.6123600829741918,
+          "rss_mib": 201.359375,
+          "bytes": 344563,
+          "psnr": 42.39446,
+          "ssim": 0.97699
+        },
+        "crf": 22.6,
+        "frames": 32,
+        "psnr_delta": -0.000506999999998925,
+        "status": "matched"
+      },
+      {
+        "source": "motorbike.mp4",
+        "sha256": "a18c20cd4a21895a6c64649f704a775f28e3e46f28865cd0dd1bc6b3a9b7afb1",
+        "ff": {
+          "seconds": 0.7279304580297321,
+          "rss_mib": 65.421875,
+          "bytes": 343961,
+          "psnr": 39.680394,
+          "ssim": 0.963257
+        },
+        "x265": {
+          "seconds": 0.41158995899604633,
+          "rss_mib": 202.015625,
+          "bytes": 274746,
+          "psnr": 39.670864,
+          "ssim": 0.965336
+        },
+        "crf": 23.8,
+        "frames": 32,
+        "psnr_delta": 0.00952999999999804,
+        "status": "matched"
+      },
+      {
+        "source": "mtb-race.mp4",
+        "sha256": "b693d2491eb3af7fe405ac4704c719c9409ab0ed0979e7722db5e5cbe788f169",
+        "ff": {
+          "seconds": 1.4974301250185817,
+          "rss_mib": 74.09375,
+          "bytes": 1569694,
+          "psnr": 35.975306,
+          "ssim": 0.966124
+        },
+        "x265": {
+          "seconds": 1.0191337080323137,
+          "rss_mib": 203.78125,
+          "bytes": 1363073,
+          "psnr": 35.962467,
+          "ssim": 0.963194
+        },
+        "crf": 22.2,
+        "frames": 32,
+        "psnr_delta": 0.012839000000006706,
+        "status": "matched"
+      },
+      {
+        "source": "night-race.mp4",
+        "sha256": "82e0fcef536a5012fa991fc0fac736b1c8291625865c7f85ddb557620a431007",
+        "ff": {
+          "seconds": 0.5890018329955637,
+          "rss_mib": 62.03125,
+          "bytes": 135291,
+          "psnr": 43.948344,
+          "ssim": 0.983045
+        },
+        "x265": {
+          "seconds": 0.28676916600670666,
+          "rss_mib": 201.859375,
+          "bytes": 115410,
+          "psnr": 43.943059,
+          "ssim": 0.983178
+        },
+        "crf": 24.8,
+        "frames": 32,
+        "psnr_delta": 0.00528500000000065,
+        "status": "matched"
+      },
+      {
+        "source": "orchid.mp4",
+        "sha256": "f33d1073ddd274a727e131c3d92506936e16b4813f88a818aae8b77417730123",
+        "ff": {
+          "seconds": 0.7147759579820558,
+          "rss_mib": 66.09375,
+          "bytes": 370285,
+          "psnr": 41.543163,
+          "ssim": 0.981367
+        },
+        "x265": {
+          "seconds": 0.3354323749663308,
+          "rss_mib": 201.8125,
+          "bytes": 233632,
+          "psnr": 41.513168,
+          "ssim": 0.980184
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": 0.02999499999999955,
+        "status": "matched"
+      },
+      {
+        "source": "paragliding-launch.mp4",
+        "sha256": "2b46c02409de415b2b0f51546c1cd2c8e6953d48ffee86f14a7059a4b3dc4182",
+        "ff": {
+          "seconds": 0.7157266669673845,
+          "rss_mib": 68.359375,
+          "bytes": 395422,
+          "psnr": 38.541399,
+          "ssim": 0.952877
+        },
+        "x265": {
+          "seconds": 0.3740175829734653,
+          "rss_mib": 202.40625,
+          "bytes": 268881,
+          "psnr": 38.506523,
+          "ssim": 0.953524
+        },
+        "crf": 25.7,
+        "frames": 32,
+        "psnr_delta": 0.03487599999999702,
+        "status": "matched"
+      },
+      {
+        "source": "paragliding.mp4",
+        "sha256": "028770bcd0d11f88f089110bca3db3213897af3e6e4c91072ea01093e48898ef",
+        "ff": {
+          "seconds": 0.567707291978877,
+          "rss_mib": 64.15625,
+          "bytes": 186045,
+          "psnr": 40.190513,
+          "ssim": 0.954574
+        },
+        "x265": {
+          "seconds": 0.2853558750357479,
+          "rss_mib": 202.359375,
+          "bytes": 101210,
+          "psnr": 40.184738,
+          "ssim": 0.956279
+        },
+        "crf": 27.0,
+        "frames": 32,
+        "psnr_delta": 0.005774999999999864,
+        "status": "matched"
+      },
+      {
+        "source": "parkour.mp4",
+        "sha256": "86c3b74e76ff259f289a52e0301549b6c4629dea09ee5f0c3c7cf3845e0b4430",
+        "ff": {
+          "seconds": 0.7631552920211107,
+          "rss_mib": 66.0625,
+          "bytes": 436353,
+          "psnr": 38.127919,
+          "ssim": 0.957179
+        },
+        "x265": {
+          "seconds": 0.4103557080379687,
+          "rss_mib": 199.375,
+          "bytes": 322828,
+          "psnr": 38.1143,
+          "ssim": 0.957776
+        },
+        "crf": 25.4,
+        "frames": 32,
+        "psnr_delta": 0.013618999999998493,
+        "status": "matched"
+      },
+      {
+        "source": "people-sunset.mp4",
+        "sha256": "aa11aa853e12941a9200a70e342619d789c37434290e514232f707deb905ebf2",
+        "ff": {
+          "seconds": 0.5039707090472803,
+          "rss_mib": 59.265625,
+          "bytes": 135874,
+          "psnr": 43.448072,
+          "ssim": 0.977024
+        },
+        "x265": {
+          "seconds": 0.2753926669829525,
+          "rss_mib": 205.0,
+          "bytes": 103380,
+          "psnr": 43.450491,
+          "ssim": 0.977367
+        },
+        "crf": 24.8,
+        "frames": 32,
+        "psnr_delta": -0.002418999999996174,
+        "status": "matched"
+      },
+      {
+        "source": "pigs.mp4",
+        "sha256": "5699985771712a933e35ddf946fa9dbfa14e12eee5464c80b167dcc2d50a6653",
+        "ff": {
+          "seconds": 0.6139054580125958,
+          "rss_mib": 63.4375,
+          "bytes": 273610,
+          "psnr": 40.483466,
+          "ssim": 0.970919
+        },
+        "x265": {
+          "seconds": 0.28523037501145154,
+          "rss_mib": 198.984375,
+          "bytes": 155945,
+          "psnr": 40.506428,
+          "ssim": 0.972405
+        },
+        "crf": 26.0,
+        "frames": 32,
+        "psnr_delta": -0.022961999999999705,
+        "status": "matched"
+      },
+      {
+        "source": "planes-crossing.mp4",
+        "sha256": "dd1aee551845e3f5657cfd27cb4282b6b725ce3bd807b387e4c2e4d54e2172a9",
+        "ff": {
+          "seconds": 0.4354692080523819,
+          "rss_mib": 64.390625,
+          "bytes": 211008,
+          "psnr": 43.537003,
+          "ssim": 0.987203
+        },
+        "x265": {
+          "seconds": 0.25323104101698846,
+          "rss_mib": 200.09375,
+          "bytes": 125074,
+          "psnr": 43.520649,
+          "ssim": 0.987272
+        },
+        "crf": 24.6,
+        "frames": 31,
+        "psnr_delta": 0.016353999999999758,
+        "status": "matched"
+      },
+      {
+        "source": "planes-water.mp4",
+        "sha256": "50f7e11e92335282e8ebcb36590257c03193048839e5f1f584eb3ee29a53a252",
+        "ff": {
+          "seconds": 0.33582312503131106,
+          "rss_mib": 62.0,
+          "bytes": 88646,
+          "psnr": 46.448289,
+          "ssim": 0.988189
+        },
+        "x265": {
+          "seconds": 0.20290666702203453,
+          "rss_mib": 197.84375,
+          "bytes": 46614,
+          "psnr": 46.484993,
+          "ssim": 0.988027
+        },
+        "crf": 24.7,
+        "frames": 32,
+        "psnr_delta": -0.03670400000000029,
+        "status": "matched"
+      },
+      {
+        "source": "rallye.mp4",
+        "sha256": "d54e0f4fe795785ad222a22725a78e5d8257806b59578a24bc47b75d13dad0b4",
+        "ff": {
+          "seconds": 0.532880250015296,
+          "rss_mib": 69.1875,
+          "bytes": 531054,
+          "psnr": 37.759982,
+          "ssim": 0.985473
+        },
+        "x265": {
+          "seconds": 0.2671105840126984,
+          "rss_mib": 199.171875,
+          "bytes": 243134,
+          "psnr": 37.76889,
+          "ssim": 0.981227
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": -0.00890799999999814,
+        "status": "matched"
+      },
+      {
+        "source": "rhino.mp4",
+        "sha256": "8e79c98102d8c4fb2f5379476d23aa4598a309fb1c93596f36a64174edffe154",
+        "ff": {
+          "seconds": 0.6906716250232421,
+          "rss_mib": 66.5625,
+          "bytes": 353088,
+          "psnr": 37.970607,
+          "ssim": 0.967088
+        },
+        "x265": {
+          "seconds": 0.2824269999982789,
+          "rss_mib": 198.015625,
+          "bytes": 178620,
+          "psnr": 37.967734,
+          "ssim": 0.965514
+        },
+        "crf": 27.0,
+        "frames": 32,
+        "psnr_delta": 0.0028730000000010136,
+        "status": "matched"
+      },
+      {
+        "source": "rollerblade.mp4",
+        "sha256": "c85f0fe22fddce81a3e65178cbc12e048643d4f784ba4e37c6420fe3537023b4",
+        "ff": {
+          "seconds": 0.6529465829953551,
+          "rss_mib": 68.0,
+          "bytes": 326266,
+          "psnr": 39.739248,
+          "ssim": 0.973456
+        },
+        "x265": {
+          "seconds": 0.2810639580129646,
+          "rss_mib": 200.859375,
+          "bytes": 172232,
+          "psnr": 39.68856,
+          "ssim": 0.974473
+        },
+        "crf": 25.3,
+        "frames": 32,
+        "psnr_delta": 0.050688000000000955,
+        "status": "matched"
+      },
+      {
+        "source": "rollercoaster.mp4",
+        "sha256": "8a6c3b04e5bd872ab66f85605ee5c267f20df06d5ed99357e47178809001d9e0",
+        "ff": {
+          "seconds": 0.5415380839840509,
+          "rss_mib": 64.65625,
+          "bytes": 291436,
+          "psnr": 40.614215,
+          "ssim": 0.989614
+        },
+        "x265": {
+          "seconds": 0.3058982920483686,
+          "rss_mib": 203.84375,
+          "bytes": 198839,
+          "psnr": 40.663543,
+          "ssim": 0.989696
+        },
+        "crf": 23.5,
+        "frames": 32,
+        "psnr_delta": -0.0493279999999956,
+        "status": "matched"
+      },
+      {
+        "source": "salsa.mp4",
+        "sha256": "b045e14c9aa7f59f7841fd5ebb4693f73e32cb507ba459b5e359979832ff1458",
+        "ff": {
+          "seconds": 1.2560886249993928,
+          "rss_mib": 74.75,
+          "bytes": 1008397,
+          "psnr": 35.090564,
+          "ssim": 0.962773
+        },
+        "x265": {
+          "seconds": 0.4410828750114888,
+          "rss_mib": 200.5625,
+          "bytes": 647577,
+          "psnr": 35.035289,
+          "ssim": 0.960452
+        },
+        "crf": 25.4,
+        "frames": 32,
+        "psnr_delta": 0.05527500000000174,
+        "status": "matched"
+      },
+      {
+        "source": "schoolgirls.mp4",
+        "sha256": "312efe84a4d60fbeea74bdc7a4f4204cda25516320644e0e983590ae024c6658",
+        "ff": {
+          "seconds": 0.6303481250070035,
+          "rss_mib": 73.921875,
+          "bytes": 583093,
+          "psnr": 40.553289,
+          "ssim": 0.985258
+        },
+        "x265": {
+          "seconds": 0.31362679199082777,
+          "rss_mib": 198.234375,
+          "bytes": 256567,
+          "psnr": 40.580026,
+          "ssim": 0.983256
+        },
+        "crf": 23.4,
+        "frames": 32,
+        "psnr_delta": -0.026736999999997124,
+        "status": "matched"
+      },
+      {
+        "source": "scooter-black.mp4",
+        "sha256": "9debfd354c11ae1799d7ab6781c096f237f4992384cebc9b6364bf3392f0fe2e",
+        "ff": {
+          "seconds": 0.9197195409797132,
+          "rss_mib": 68.09375,
+          "bytes": 620887,
+          "psnr": 38.280482,
+          "ssim": 0.976813
+        },
+        "x265": {
+          "seconds": 0.4446530000423081,
+          "rss_mib": 201.4375,
+          "bytes": 476346,
+          "psnr": 38.255861,
+          "ssim": 0.975789
+        },
+        "crf": 23.5,
+        "frames": 32,
+        "psnr_delta": 0.02462099999999623,
+        "status": "matched"
+      },
+      {
+        "source": "scooter-board.mp4",
+        "sha256": "8f41047985decc23fd48ee11eb50db266b48a0f31979ff627306c9061fa8c7b6",
+        "ff": {
+          "seconds": 0.7698303330107592,
+          "rss_mib": 66.453125,
+          "bytes": 347920,
+          "psnr": 42.880617,
+          "ssim": 0.983255
+        },
+        "x265": {
+          "seconds": 0.45980504201725125,
+          "rss_mib": 202.71875,
+          "bytes": 301270,
+          "psnr": 42.749683,
+          "ssim": 0.983267
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": 0.13093400000000344,
+        "status": "matched"
+      },
+      {
+        "source": "scooter-gray.mp4",
+        "sha256": "b512b1b57d2786814941e285a8e9fd9ff0fa747ec7a69287d05676c07391bfd7",
+        "ff": {
+          "seconds": 0.6465708339819685,
+          "rss_mib": 65.171875,
+          "bytes": 302706,
+          "psnr": 40.757377,
+          "ssim": 0.978774
+        },
+        "x265": {
+          "seconds": 0.3708886250387877,
+          "rss_mib": 200.3125,
+          "bytes": 232997,
+          "psnr": 40.768072,
+          "ssim": 0.979302
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": -0.010694999999998345,
+        "status": "matched"
+      },
+      {
+        "source": "seasnake.mp4",
+        "sha256": "333005bed6ec9cdce63a788eafecc231c5af100985ff77b41201346e3fc16f76",
+        "ff": {
+          "seconds": 0.8230778750148602,
+          "rss_mib": 67.765625,
+          "bytes": 486523,
+          "psnr": 37.312215,
+          "ssim": 0.958248
+        },
+        "x265": {
+          "seconds": 0.3562222920008935,
+          "rss_mib": 202.078125,
+          "bytes": 306050,
+          "psnr": 37.360146,
+          "ssim": 0.959478
+        },
+        "crf": 25.9,
+        "frames": 32,
+        "psnr_delta": -0.04793099999999839,
+        "status": "matched"
+      },
+      {
+        "source": "sheep.mp4",
+        "sha256": "c3a6545ad713eba7b8e6030aa99e98a7eed907b20ecb520b072d0f74d9ab62b8",
+        "ff": {
+          "seconds": 0.7065957089653239,
+          "rss_mib": 73.109375,
+          "bytes": 578415,
+          "psnr": 37.634076,
+          "ssim": 0.974613
+        },
+        "x265": {
+          "seconds": 0.28127383399987593,
+          "rss_mib": 198.984375,
+          "bytes": 273251,
+          "psnr": 37.644153,
+          "ssim": 0.969687
+        },
+        "crf": 26.2,
+        "frames": 32,
+        "psnr_delta": -0.010077000000002556,
+        "status": "matched"
+      },
+      {
+        "source": "shooting.mp4",
+        "sha256": "e0e907d01d7f99780e8cd83a0a97ceaf9db2521bcb3ae277865644a2e432a1ca",
+        "ff": {
+          "seconds": 0.9361711670062505,
+          "rss_mib": 65.734375,
+          "bytes": 343013,
+          "psnr": 44.215206,
+          "ssim": 0.984348
+        },
+        "x265": {
+          "seconds": 0.5869822910171933,
+          "rss_mib": 233.265625,
+          "bytes": 307366,
+          "psnr": 44.097273,
+          "ssim": 0.984544
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": 0.11793300000000073,
+        "status": "matched"
+      },
+      {
+        "source": "skate-jump.mp4",
+        "sha256": "b86d93b18104d87efdcf49765ef10a5c5278acbc54ddc4bd4aad24708fb67b8f",
+        "ff": {
+          "seconds": 0.5007393339765258,
+          "rss_mib": 68.09375,
+          "bytes": 355541,
+          "psnr": 40.573475,
+          "ssim": 0.981452
+        },
+        "x265": {
+          "seconds": 0.2384673329652287,
+          "rss_mib": 206.6875,
+          "bytes": 147591,
+          "psnr": 40.535438,
+          "ssim": 0.978111
+        },
+        "crf": 25.9,
+        "frames": 32,
+        "psnr_delta": 0.03803700000000276,
+        "status": "matched"
+      },
+      {
+        "source": "skate-park.mp4",
+        "sha256": "d43cd49b3cb57742f4f9559415ae4ed3f429da8ae70b2a3ee5db3e50c52931ca",
+        "ff": {
+          "seconds": 0.5139352910337038,
+          "rss_mib": 62.296875,
+          "bytes": 232162,
+          "psnr": 40.945968,
+          "ssim": 0.976472
+        },
+        "x265": {
+          "seconds": 0.2700301249860786,
+          "rss_mib": 201.640625,
+          "bytes": 142035,
+          "psnr": 40.945581,
+          "ssim": 0.978279
+        },
+        "crf": 25.0,
+        "frames": 32,
+        "psnr_delta": 0.0003870000000034679,
+        "status": "matched"
+      },
+      {
+        "source": "slackline.mp4",
+        "sha256": "b6954b3bf06476840bf0a828ec75bc8b556c4300d1b4d201ba5cec3e61acc7ca",
+        "ff": {
+          "seconds": 0.816497208958026,
+          "rss_mib": 77.75,
+          "bytes": 357443,
+          "psnr": 40.481431,
+          "ssim": 0.961612
+        },
+        "x265": {
+          "seconds": 0.3230937920161523,
+          "rss_mib": 233.078125,
+          "bytes": 210433,
+          "psnr": 40.44173,
+          "ssim": 0.963878
+        },
+        "crf": 26.0,
+        "frames": 32,
+        "psnr_delta": 0.039701000000000874,
+        "status": "matched"
+      },
+      {
+        "source": "snowboard.mp4",
+        "sha256": "e81a1330825549aa5b249eae82cb6708b0b5940fe4b79ae1666669d24c5c560d",
+        "ff": {
+          "seconds": 1.0649637499591336,
+          "rss_mib": 69.96875,
+          "bytes": 914661,
+          "psnr": 36.772557,
+          "ssim": 0.95497
+        },
+        "x265": {
+          "seconds": 0.47110670898109674,
+          "rss_mib": 203.609375,
+          "bytes": 745607,
+          "psnr": 36.723722,
+          "ssim": 0.955848
+        },
+        "crf": 23.5,
+        "frames": 32,
+        "psnr_delta": 0.04883499999999685,
+        "status": "matched"
+      },
+      {
+        "source": "soapbox.mp4",
+        "sha256": "50ca4305be7a09bade473c0776db4c00879189b4eb20927f6f9df7322b6cb8e9",
+        "ff": {
+          "seconds": 0.620437832956668,
+          "rss_mib": 67.46875,
+          "bytes": 269544,
+          "psnr": 39.493728,
+          "ssim": 0.961737
+        },
+        "x265": {
+          "seconds": 0.2931052500498481,
+          "rss_mib": 200.203125,
+          "bytes": 169498,
+          "psnr": 39.48952,
+          "ssim": 0.962958
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": 0.004207999999998435,
+        "status": "matched"
+      },
+      {
+        "source": "soccerball.mp4",
+        "sha256": "31c2f6b32ce934b5b5b822a667444a62fb22b4a0e5a49bb824da95e284cd458e",
+        "ff": {
+          "seconds": 0.7816299999831244,
+          "rss_mib": 71.109375,
+          "bytes": 565258,
+          "psnr": 37.595283,
+          "ssim": 0.976913
+        },
+        "x265": {
+          "seconds": 0.2910879169940017,
+          "rss_mib": 203.84375,
+          "bytes": 274906,
+          "psnr": 37.673027,
+          "ssim": 0.975199
+        },
+        "crf": 24.8,
+        "frames": 32,
+        "psnr_delta": -0.0777439999999956,
+        "status": "matched"
+      },
+      {
+        "source": "stroller.mp4",
+        "sha256": "fa5876ab4a7372a5618c8b3364af9c7786dd44765fac1e7c8b90b067cab31971",
+        "ff": {
+          "seconds": 0.6928652080241591,
+          "rss_mib": 65.03125,
+          "bytes": 421293,
+          "psnr": 40.161412,
+          "ssim": 0.969205
+        },
+        "x265": {
+          "seconds": 0.3658635839819908,
+          "rss_mib": 201.125,
+          "bytes": 330099,
+          "psnr": 40.177062,
+          "ssim": 0.97066
+        },
+        "crf": 23.8,
+        "frames": 32,
+        "psnr_delta": -0.01565000000000083,
+        "status": "matched"
+      },
+      {
+        "source": "stunt.mp4",
+        "sha256": "a6082c2912a8868bb0aa88e7df149abba6cd5c59d7fd25111e85a06e1684439a",
+        "ff": {
+          "seconds": 0.5001863329671323,
+          "rss_mib": 61.390625,
+          "bytes": 242337,
+          "psnr": 40.811141,
+          "ssim": 0.979386
+        },
+        "x265": {
+          "seconds": 0.2727377080009319,
+          "rss_mib": 204.0625,
+          "bytes": 157667,
+          "psnr": 40.785492,
+          "ssim": 0.979492
+        },
+        "crf": 25.1,
+        "frames": 32,
+        "psnr_delta": 0.025649000000001365,
+        "status": "matched"
+      },
+      {
+        "source": "subway.mp4",
+        "sha256": "35f7d6fb11c1c74b44559e0a767faf6ec861f212a7bf6786f2b9f0b726203e08",
+        "ff": {
+          "seconds": 0.5120001659961417,
+          "rss_mib": 63.21875,
+          "bytes": 250751,
+          "psnr": 42.469468,
+          "ssim": 0.986912
+        },
+        "x265": {
+          "seconds": 0.2373701250180602,
+          "rss_mib": 201.78125,
+          "bytes": 134342,
+          "psnr": 42.495689,
+          "ssim": 0.98634
+        },
+        "crf": 23.9,
+        "frames": 32,
+        "psnr_delta": -0.026220999999999606,
+        "status": "matched"
+      },
+      {
+        "source": "surf.mp4",
+        "sha256": "98531750d3f4178a043d17718687de7585db0e108c4ad34b6155a6f5b3c282af",
+        "ff": {
+          "seconds": 0.5947489170357585,
+          "rss_mib": 63.34375,
+          "bytes": 432652,
+          "psnr": 40.69509,
+          "ssim": 0.975867
+        },
+        "x265": {
+          "seconds": 0.40464683301979676,
+          "rss_mib": 203.28125,
+          "bytes": 352741,
+          "psnr": 40.688739,
+          "ssim": 0.974495
+        },
+        "crf": 23.5,
+        "frames": 32,
+        "psnr_delta": 0.006351000000002216,
+        "status": "matched"
+      },
+      {
+        "source": "swing.mp4",
+        "sha256": "d4b95e8ca65d31670aec3f8975d3f49a6247a54717124beecb03a32f591f325b",
+        "ff": {
+          "seconds": 0.7485605000401847,
+          "rss_mib": 66.78125,
+          "bytes": 439680,
+          "psnr": 38.785805,
+          "ssim": 0.960411
+        },
+        "x265": {
+          "seconds": 0.35297649999847636,
+          "rss_mib": 199.90625,
+          "bytes": 314336,
+          "psnr": 38.764405,
+          "ssim": 0.961792
+        },
+        "crf": 24.9,
+        "frames": 32,
+        "psnr_delta": 0.02140000000000697,
+        "status": "matched"
+      },
+      {
+        "source": "tandem.mp4",
+        "sha256": "473b9763482ed2ffa50e1fffb9b73130e2572dcdfc1d9afba1c0b58eca784271",
+        "ff": {
+          "seconds": 0.8952109590172768,
+          "rss_mib": 67.78125,
+          "bytes": 649120,
+          "psnr": 37.959901,
+          "ssim": 0.959848
+        },
+        "x265": {
+          "seconds": 0.42700783401960507,
+          "rss_mib": 200.84375,
+          "bytes": 510131,
+          "psnr": 37.935283,
+          "ssim": 0.960436
+        },
+        "crf": 23.9,
+        "frames": 32,
+        "psnr_delta": 0.024618000000003804,
+        "status": "matched"
+      },
+      {
+        "source": "tennis-vest.mp4",
+        "sha256": "85a19324f05528740dfeb511b6c7a0efe1df8b65b5e9cdc80bd71d044e4c0fec",
+        "ff": {
+          "seconds": 0.5305097500095144,
+          "rss_mib": 65.28125,
+          "bytes": 239959,
+          "psnr": 41.168832,
+          "ssim": 0.976886
+        },
+        "x265": {
+          "seconds": 0.2744247080408968,
+          "rss_mib": 200.890625,
+          "bytes": 139601,
+          "psnr": 41.203748,
+          "ssim": 0.976177
+        },
+        "crf": 25.3,
+        "frames": 32,
+        "psnr_delta": -0.034915999999995506,
+        "status": "matched"
+      },
+      {
+        "source": "tennis.mp4",
+        "sha256": "3a3b2028eb6f9588a16fc4bc8c602df11795e84d9f4e841364d5f1e67c15d030",
+        "ff": {
+          "seconds": 0.6145649580284953,
+          "rss_mib": 66.9375,
+          "bytes": 333283,
+          "psnr": 40.804278,
+          "ssim": 0.971912
+        },
+        "x265": {
+          "seconds": 0.32734041701769456,
+          "rss_mib": 202.59375,
+          "bytes": 231910,
+          "psnr": 40.808704,
+          "ssim": 0.972187
+        },
+        "crf": 24.0,
+        "frames": 32,
+        "psnr_delta": -0.0044260000000022615,
+        "status": "matched"
+      },
+      {
+        "source": "tractor-sand.mp4",
+        "sha256": "6341ee96fa212272778536ffb5e6efa54e6c901218c0491e3701385f8d96ffab",
+        "ff": {
+          "seconds": 0.6112476249691099,
+          "rss_mib": 65.859375,
+          "bytes": 305937,
+          "psnr": 39.596655,
+          "ssim": 0.956722
+        },
+        "x265": {
+          "seconds": 0.301922042039223,
+          "rss_mib": 200.515625,
+          "bytes": 203099,
+          "psnr": 39.596355,
+          "ssim": 0.958518
+        },
+        "crf": 25.1,
+        "frames": 32,
+        "psnr_delta": 0.0002999999999957481,
+        "status": "matched"
+      },
+      {
+        "source": "tractor.mp4",
+        "sha256": "69d26945f338400b7f2316b6789c46aa8b32edddb34679f1f13cf1c9f415de03",
+        "ff": {
+          "seconds": 0.8125452080275863,
+          "rss_mib": 65.59375,
+          "bytes": 513169,
+          "psnr": 39.851841,
+          "ssim": 0.968077
+        },
+        "x265": {
+          "seconds": 0.39065829099854454,
+          "rss_mib": 207.109375,
+          "bytes": 438875,
+          "psnr": 39.974967,
+          "ssim": 0.969309
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": -0.12312599999999918,
+        "status": "matched"
+      },
+      {
+        "source": "train.mp4",
+        "sha256": "a9f4dfd9fcaaab01d41c215a37671e916750ee0fc8382dd49244f7f13e0ffa51",
+        "ff": {
+          "seconds": 0.909161125018727,
+          "rss_mib": 69.4375,
+          "bytes": 451602,
+          "psnr": 37.547661,
+          "ssim": 0.970373
+        },
+        "x265": {
+          "seconds": 0.3755945829907432,
+          "rss_mib": 199.5,
+          "bytes": 269317,
+          "psnr": 37.573821,
+          "ssim": 0.970161
+        },
+        "crf": 25.9,
+        "frames": 32,
+        "psnr_delta": -0.026160000000004402,
+        "status": "matched"
+      },
+      {
+        "source": "tuk-tuk.mp4",
+        "sha256": "8d12e05d44fdccc4f3ec359d94d9a83027b28528e8f6edc9f42d3d1e2fb88a2f",
+        "ff": {
+          "seconds": 0.9550052909762599,
+          "rss_mib": 66.84375,
+          "bytes": 728802,
+          "psnr": 39.528683,
+          "ssim": 0.975936
+        },
+        "x265": {
+          "seconds": 0.46833925001556054,
+          "rss_mib": 203.703125,
+          "bytes": 627759,
+          "psnr": 39.494548,
+          "ssim": 0.976323
+        },
+        "crf": 22.1,
+        "frames": 32,
+        "psnr_delta": 0.03413499999999914,
+        "status": "matched"
+      },
+      {
+        "source": "upside-down.mp4",
+        "sha256": "2e26b2f68ca3ef5ed4f762a17f35ec789747cb7a5a508320d7391179b435e805",
+        "ff": {
+          "seconds": 0.9918196250218898,
+          "rss_mib": 67.171875,
+          "bytes": 856877,
+          "psnr": 37.541166,
+          "ssim": 0.96694
+        },
+        "x265": {
+          "seconds": 0.4461800829740241,
+          "rss_mib": 201.40625,
+          "bytes": 633147,
+          "psnr": 37.447819,
+          "ssim": 0.966755
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": 0.0933469999999943,
+        "status": "matched"
+      },
+      {
+        "source": "varanus-cage.mp4",
+        "sha256": "03f84bceda33415eaaaf0becda553aec8d2f1cf98fff3326f2af758bd6790f00",
+        "ff": {
+          "seconds": 0.783861625008285,
+          "rss_mib": 67.984375,
+          "bytes": 536130,
+          "psnr": 39.191278,
+          "ssim": 0.974052
+        },
+        "x265": {
+          "seconds": 0.4099493749672547,
+          "rss_mib": 203.59375,
+          "bytes": 411767,
+          "psnr": 39.218665,
+          "ssim": 0.973948
+        },
+        "crf": 23.0,
+        "frames": 32,
+        "psnr_delta": -0.02738700000000449,
+        "status": "matched"
+      },
+      {
+        "source": "walking.mp4",
+        "sha256": "68d8f94ee27f521b39d0e3bd30133319f03165b375e2c02e208c78d18a4e49f7",
+        "ff": {
+          "seconds": 0.7683609999949113,
+          "rss_mib": 64.4375,
+          "bytes": 556518,
+          "psnr": 41.043264,
+          "ssim": 0.979657
+        },
+        "x265": {
+          "seconds": 0.42769058397971094,
+          "rss_mib": 204.1875,
+          "bytes": 464019,
+          "psnr": 41.037826,
+          "ssim": 0.980689
+        },
+        "crf": 21.9,
+        "frames": 32,
+        "psnr_delta": 0.0054379999999980555,
+        "status": "matched"
+      }
+    ]
+  },
+  "control": {
+    "repeats": 1,
+    "minimum": 12,
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "ff_binary": "target/release/ff",
+    "x265_keyint": 30,
+    "psnr_tolerance_db": 0.15,
+    "summary": {
+      "matched": 12,
+      "unmatched": 0,
+      "failed": 0,
+      "duplicates": 0,
+      "median_ff_over_x265": {
+        "seconds": 1.9506321545570002,
+        "rss_mib": 0.32608710747884995,
+        "bytes": 1.3503806355638202
+      }
+    },
+    "rows": [
+      {
+        "source": "aerobatics.mp4",
+        "sha256": "6c04eb1ceb73039ce7f2aacb05fbd4b9817283833eae527afaa2fa5df929952e",
+        "ff": {
+          "seconds": 0.7215115000144579,
+          "rss_mib": 66.296875,
+          "bytes": 411691,
+          "psnr": 40.387436,
+          "ssim": 0.972678
+        },
+        "x265": {
+          "seconds": 0.3664521659957245,
+          "rss_mib": 203.0,
+          "bytes": 304807,
+          "psnr": 40.369412,
+          "ssim": 0.972055
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": 0.018024000000004037,
+        "status": "matched"
+      },
+      {
+        "source": "bus.mp4",
+        "sha256": "ec491a716ce70430ea1303e942d69bb6ed54a68ef1e79306388336bdab851dd7",
+        "ff": {
+          "seconds": 0.6367649579769932,
+          "rss_mib": 65.46875,
+          "bytes": 314696,
+          "psnr": 39.510389,
+          "ssim": 0.965752
+        },
+        "x265": {
+          "seconds": 0.3010413339943625,
+          "rss_mib": 201.078125,
+          "bytes": 189570,
+          "psnr": 39.529379,
+          "ssim": 0.96749
+        },
+        "crf": 25.0,
+        "frames": 32,
+        "psnr_delta": -0.018989999999995177,
+        "status": "matched"
+      },
+      {
+        "source": "classic-car.mp4",
+        "sha256": "5583c57f7876ddd94c8b3aefede7b8a771672e45da2bf7fc9979bba62089039a",
+        "ff": {
+          "seconds": 0.8942097499966621,
+          "rss_mib": 67.640625,
+          "bytes": 665933,
+          "psnr": 38.934877,
+          "ssim": 0.971622
+        },
+        "x265": {
+          "seconds": 0.46765900001628324,
+          "rss_mib": 201.546875,
+          "bytes": 598066,
+          "psnr": 38.921781,
+          "ssim": 0.972049
+        },
+        "crf": 22.4,
+        "frames": 32,
+        "psnr_delta": 0.013095999999997332,
+        "status": "matched"
+      },
+      {
+        "source": "dog-gooses.mp4",
+        "sha256": "f658459aae884b79ea66aa5791bd274b68d5b78d617e3318301dd62c4e3233c1",
+        "ff": {
+          "seconds": 0.6750272089848295,
+          "rss_mib": 68.640625,
+          "bytes": 325583,
+          "psnr": 38.254736,
+          "ssim": 0.948389
+        },
+        "x265": {
+          "seconds": 0.2690119170001708,
+          "rss_mib": 197.25,
+          "bytes": 186386,
+          "psnr": 38.255492,
+          "ssim": 0.952068
+        },
+        "crf": 26.5,
+        "frames": 32,
+        "psnr_delta": -0.000755999999995538,
+        "status": "matched"
+      },
+      {
+        "source": "giant-slalom.mp4",
+        "sha256": "34d29408e3ed4f90bb3b2f10a76220bc17a6127d2e90e6a5247acace4b3365ad",
+        "ff": {
+          "seconds": 0.37347587500698864,
+          "rss_mib": 63.390625,
+          "bytes": 108865,
+          "psnr": 45.049738,
+          "ssim": 0.985743
+        },
+        "x265": {
+          "seconds": 0.21244020899757743,
+          "rss_mib": 198.5,
+          "bytes": 71158,
+          "psnr": 45.068855,
+          "ssim": 0.985206
+        },
+        "crf": 24.6,
+        "frames": 32,
+        "psnr_delta": -0.019117000000001383,
+        "status": "matched"
+      },
+      {
+        "source": "horsejump-high.mp4",
+        "sha256": "637209aa84dbb247d48aa6f9ee4b4d4e471826cc1b5146fd705beae4169b2de8",
+        "ff": {
+          "seconds": 0.707096082973294,
+          "rss_mib": 64.953125,
+          "bytes": 433239,
+          "psnr": 39.21892,
+          "ssim": 0.965839
+        },
+        "x265": {
+          "seconds": 0.33727429201826453,
+          "rss_mib": 202.078125,
+          "bytes": 320894,
+          "psnr": 39.220605,
+          "ssim": 0.967537
+        },
+        "crf": 24.1,
+        "frames": 32,
+        "psnr_delta": -0.001685000000001935,
+        "status": "matched"
+      },
+      {
+        "source": "lab-coat.mp4",
+        "sha256": "463629f7ecb184020f4901c0afbb47596cc8caf95f45da71eb781199e6cea701",
+        "ff": {
+          "seconds": 0.7726582499453798,
+          "rss_mib": 72.25,
+          "bytes": 501827,
+          "psnr": 39.185115,
+          "ssim": 0.966735
+        },
+        "x265": {
+          "seconds": 0.3841597919818014,
+          "rss_mib": 202.9375,
+          "bytes": 432364,
+          "psnr": 39.192579,
+          "ssim": 0.966583
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": -0.007463999999998805,
+        "status": "matched"
+      },
+      {
+        "source": "man-bike.mp4",
+        "sha256": "58cc59f9e9ef4ec9ec019b8ed5662612f2ee1516b3a4ed3391a13e8ff7809991",
+        "ff": {
+          "seconds": 0.3834708749782294,
+          "rss_mib": 57.4375,
+          "bytes": 174796,
+          "psnr": 44.662755,
+          "ssim": 0.986483
+        },
+        "x265": {
+          "seconds": 0.28116795897949487,
+          "rss_mib": 202.046875,
+          "bytes": 143902,
+          "psnr": 44.634996,
+          "ssim": 0.986508
+        },
+        "crf": 24.4,
+        "frames": 32,
+        "psnr_delta": 0.027758999999996092,
+        "status": "matched"
+      },
+      {
+        "source": "paragliding-launch.mp4",
+        "sha256": "2b46c02409de415b2b0f51546c1cd2c8e6953d48ffee86f14a7059a4b3dc4182",
+        "ff": {
+          "seconds": 0.6822707499959506,
+          "rss_mib": 67.015625,
+          "bytes": 395422,
+          "psnr": 38.541399,
+          "ssim": 0.952877
+        },
+        "x265": {
+          "seconds": 0.3530775420367718,
+          "rss_mib": 202.671875,
+          "bytes": 293425,
+          "psnr": 38.550616,
+          "ssim": 0.954109
+        },
+        "crf": 25.8,
+        "frames": 32,
+        "psnr_delta": -0.009216999999999587,
+        "status": "matched"
+      },
+      {
+        "source": "rollercoaster.mp4",
+        "sha256": "8a6c3b04e5bd872ab66f85605ee5c267f20df06d5ed99357e47178809001d9e0",
+        "ff": {
+          "seconds": 0.5121749169775285,
+          "rss_mib": 61.703125,
+          "bytes": 291436,
+          "psnr": 40.614215,
+          "ssim": 0.989614
+        },
+        "x265": {
+          "seconds": 0.3130795830511488,
+          "rss_mib": 201.828125,
+          "bytes": 214380,
+          "psnr": 40.659246,
+          "ssim": 0.989667
+        },
+        "crf": 23.6,
+        "frames": 32,
+        "psnr_delta": -0.0450310000000016,
+        "status": "matched"
+      },
+      {
+        "source": "skate-park.mp4",
+        "sha256": "d43cd49b3cb57742f4f9559415ae4ed3f429da8ae70b2a3ee5db3e50c52931ca",
+        "ff": {
+          "seconds": 0.5003788329777308,
+          "rss_mib": 62.84375,
+          "bytes": 232162,
+          "psnr": 40.945968,
+          "ssim": 0.976472
+        },
+        "x265": {
+          "seconds": 0.27798333298414946,
+          "rss_mib": 203.328125,
+          "bytes": 151874,
+          "psnr": 40.905496,
+          "ssim": 0.978036
+        },
+        "crf": 25.2,
+        "frames": 32,
+        "psnr_delta": 0.040472000000001174,
+        "status": "matched"
+      },
+      {
+        "source": "tandem.mp4",
+        "sha256": "473b9763482ed2ffa50e1fffb9b73130e2572dcdfc1d9afba1c0b58eca784271",
+        "ff": {
+          "seconds": 0.8896097079850733,
+          "rss_mib": 67.5625,
+          "bytes": 649120,
+          "psnr": 37.959901,
+          "ssim": 0.959848
+        },
+        "x265": {
+          "seconds": 0.4106992090237327,
+          "rss_mib": 199.3125,
+          "bytes": 514726,
+          "psnr": 37.939445,
+          "ssim": 0.960532
+        },
+        "crf": 24.0,
+        "frames": 32,
+        "psnr_delta": 0.020456000000002916,
+        "status": "matched"
+      }
+    ]
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "old_version": "15.1.0",
+  "new_version": "16.0.0",
+  "cpu": "Apple M4 Pro",
+  "platform": "macOS arm64",
+  "method": "examples/hevc_speed.py, alternating serial runs starting with old. Median wall seconds and median peak RSS in MiB. Speedup is the median of paired old/new times. Identical nonempty MP4 SHA-256 and byte count required across all runs of a case. Single-pair HD result is exploratory.",
+  "cases": [
+    {
+      "source": "DAVIS bear loop + AAC",
+      "frames": 1500,
+      "resolution": "854x480",
+      "preset": "archive",
+      "qp": 28,
+      "repeats": 2,
+      "input": {
+        "sha256": "c2d20b712a20160db9326bc2651e66dddf098b17657fb4ddf50a6a0fbcd1b4b8"
+      },
+      "old": {
+        "sha256": "d31250eaf99eaabef516b17e3300a96b40d4dd4da9121c0fd4404a463b40af43"
+      },
+      "new": {
+        "sha256": "81e9c30bc9c783d97850df49f365224e3387f056b564c8dbe89bce50e604fe8f"
+      },
+      "output": {
+        "sha256": "8f8198e8f200e8f9965abe1e3fce672ea0270ca7f64a4b3932312100e07e9e75",
+        "bytes": 12691743
+      },
+      "seconds": {
+        "old": [
+          34.179041582974605,
+          34.133861333015375
+        ],
+        "new": [
+          18.011884874955285,
+          17.807011917000636
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          192.796875,
+          176.640625
+        ],
+        "new": [
+          319.1875,
+          337.765625
+        ]
+      },
+      "old_seconds": 34.15645145799499,
+      "new_seconds": 17.90944839597796,
+      "speedup": 1.9072301362732347,
+      "old_rss_mib": 184.71875,
+      "new_rss_mib": 328.4765625
+    },
+    {
+      "source": "DAVIS bear loop + AAC",
+      "frames": 1500,
+      "resolution": "854x480",
+      "preset": "dense-parallel",
+      "qp": 28,
+      "repeats": 3,
+      "input": {
+        "sha256": "c2d20b712a20160db9326bc2651e66dddf098b17657fb4ddf50a6a0fbcd1b4b8"
+      },
+      "old": {
+        "sha256": "d31250eaf99eaabef516b17e3300a96b40d4dd4da9121c0fd4404a463b40af43"
+      },
+      "new": {
+        "sha256": "81e9c30bc9c783d97850df49f365224e3387f056b564c8dbe89bce50e604fe8f"
+      },
+      "output": {
+        "sha256": "da15e2c3e4f823c8494113da11ad87e509d3de2974fb46cd4da3f011ca22ee1f",
+        "bytes": 14220498
+      },
+      "seconds": {
+        "old": [
+          8.257750666991342,
+          9.569284499972127,
+          9.057464042038191
+        ],
+        "new": [
+          6.02020754100522,
+          6.146020458021667,
+          7.430517332977615
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          133.421875,
+          178.15625,
+          168.78125
+        ],
+        "new": [
+          219.359375,
+          208.6875,
+          191.875
+        ]
+      },
+      "old_seconds": 9.057464042038191,
+      "new_seconds": 6.146020458021667,
+      "speedup": 1.371672091160583,
+      "old_rss_mib": 168.78125,
+      "new_rss_mib": 208.6875
+    },
+    {
+      "source": "Pexels 2098989 HD + AAC",
+      "frames": 1088,
+      "resolution": "1920x1080",
+      "preset": "dense-parallel",
+      "qp": 28,
+      "repeats": 1,
+      "input": {
+        "sha256": "725d7e2a4d435d025bf2b36f2a0e0b5cb4e86715e307cb38a52b775693c106ef"
+      },
+      "old": {
+        "sha256": "d31250eaf99eaabef516b17e3300a96b40d4dd4da9121c0fd4404a463b40af43"
+      },
+      "new": {
+        "sha256": "81e9c30bc9c783d97850df49f365224e3387f056b564c8dbe89bce50e604fe8f"
+      },
+      "output": {
+        "sha256": "0b67938960473abdc3826069f48bc40208e0ac0f56651526d10fa228f283c7ad",
+        "bytes": 149890931
+      },
+      "seconds": {
+        "old": [
+          42.367513709003106
+        ],
+        "new": [
+          40.6697034999961
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          612.265625
+        ],
+        "new": [
+          639.640625
+        ]
+      },
+      "old_seconds": 42.367513709003106,
+      "new_seconds": 40.6697034999961,
+      "speedup": 1.0417463139117098,
+      "old_rss_mib": 612.265625,
+      "new_rss_mib": 639.640625
+    },
+    {
+      "source": "DAVIS bear",
+      "frames": 32,
+      "resolution": "854x480",
+      "preset": "archive",
+      "qp": 28,
+      "repeats": 3,
+      "input": {
+        "sha256": "4a4bd454903f059ad88bebd862170b32143dd6ecfd4b4bf92c535472718c22bd"
+      },
+      "old": {
+        "sha256": "d31250eaf99eaabef516b17e3300a96b40d4dd4da9121c0fd4404a463b40af43"
+      },
+      "new": {
+        "sha256": "81e9c30bc9c783d97850df49f365224e3387f056b564c8dbe89bce50e604fe8f"
+      },
+      "output": {
+        "sha256": "47720c25b8d08724db1f2a6c4fe8d68f47812b7e58398cf094a668516a4b1d75",
+        "bytes": 289242
+      },
+      "seconds": {
+        "old": [
+          1.3557086670189165,
+          1.3488390420097858,
+          1.3532487499760464
+        ],
+        "new": [
+          1.3632243750034831,
+          1.36220462503843,
+          1.3367839169804938
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          36.453125,
+          38.640625,
+          37.71875
+        ],
+        "new": [
+          37.953125,
+          36.578125,
+          37.859375
+        ]
+      },
+      "old_seconds": 1.3532487499760464,
+      "new_seconds": 1.36220462503843,
+      "speedup": 0.9944868151403561,
+      "old_rss_mib": 37.71875,
+      "new_rss_mib": 37.859375
+    }
+  ]
+}

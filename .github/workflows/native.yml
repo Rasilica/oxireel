@@ -1,0 +1,19 @@
+name: Native media engine
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup update stable
+      - run: cargo +stable test --locked -p nanocodec-encoder --lib boundary_tests
+      - run: cargo +stable build --release --locked
+      - run: cargo +stable test --release --locked --lib --bins --test convert --test studio --test thumbnail --test native_delivery --test pipeline --test v6 --test v7 --test v8 --test v9 --test v10

@@ -1,0 +1,6 @@
+/target/
+/.tools/
+__pycache__/
+/resubsync/
+/.meshcode/
+.DS_Store

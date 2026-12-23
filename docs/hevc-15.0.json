@@ -1,0 +1,69 @@
+{
+  "version": "15.0.0",
+  "binary_sha256": "1fbaf6600424ba49ed1c3c2f7c3ce95e24442ba44b8268765ecf8e620189dbab",
+  "cpu": "Apple M4 Pro",
+  "ffmpeg": "7.1",
+  "method": "ff hevc-mp4 IN OUT bitrate=target_kbps with empty PATH. Compare decoded frame count, exact AAC packets where present, and FFmpeg psnr/ssim against input in presentation order. video_kbps = 8 * video packet bytes * fps / frames / 1000. One output per setting, no speed comparison.",
+  "cases": [
+    {
+      "input": "fractional",
+      "frames": 305,
+      "aac_copy": false,
+      "target_kbps": 100,
+      "video_kbps": 100.46,
+      "error_pct": 0.46,
+      "file_bytes": 129779,
+      "sha256": "2104cc8f292ed000d626d993a21928c85195f74fac18d192332ba2821fecfdb0",
+      "psnr_db": 29.155376,
+      "ssim": 0.911938,
+      "source_sha256": "d1c85d3c96c913b3703e047a3426df5405ca5b69eab14af0ab4429100f47f094",
+      "resolution": "160x96",
+      "fps": "30000/1001"
+    },
+    {
+      "input": "bear",
+      "frames": 1500,
+      "aac_copy": true,
+      "target_kbps": 800,
+      "video_kbps": 799.25,
+      "error_pct": -0.09,
+      "file_bytes": 6534822,
+      "sha256": "3d5a2e650192fa575e96b94f0fabb27b872ca8f289ec6fcbd7b1d1b7df0c0470",
+      "psnr_db": 33.22234,
+      "ssim": 0.921288,
+      "source_sha256": "c2d20b712a20160db9326bc2651e66dddf098b17657fb4ddf50a6a0fbcd1b4b8",
+      "resolution": "854x480",
+      "fps": "25"
+    },
+    {
+      "input": "office",
+      "frames": 260,
+      "aac_copy": false,
+      "target_kbps": 2000,
+      "video_kbps": 2033.04,
+      "error_pct": 1.65,
+      "file_bytes": 2644758,
+      "sha256": "0fbac09a0cd929e1f502a89e63bfc41abba555c6ffb956355e5303f2c43ace77",
+      "psnr_db": 45.836881,
+      "ssim": 0.988557,
+      "source_sha256": "514107b98ebaf53069b2471234dd6eaa3d08ff6447433d06cbdea0cc6d822e13",
+      "resolution": "3840x2160",
+      "fps": "25"
+    },
+    {
+      "input": "waterfall",
+      "frames": 1088,
+      "aac_copy": true,
+      "target_kbps": 12000,
+      "video_kbps": 12055.57,
+      "error_pct": 0.46,
+      "file_bytes": 54729365,
+      "sha256": "2861f94ea79dfc886d22a39197a2254e15045a7d6d49a69ac727b169cbe70312",
+      "psnr_db": 31.00782,
+      "ssim": 0.936579,
+      "source_sha256": "725d7e2a4d435d025bf2b36f2a0e0b5cb4e86715e307cb38a52b775693c106ef",
+      "resolution": "1920x1080",
+      "fps": "30000/1001"
+    }
+  ]
+}

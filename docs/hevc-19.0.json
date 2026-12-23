@@ -1,0 +1,273 @@
+{
+  "cpu": "Apple M4 Pro",
+  "platform": "macOS arm64",
+  "versions": [
+    "18.0.0",
+    "19.0.0"
+  ],
+  "ffmpeg": "7.1",
+  "method": "examples/hevc_speed.py, dense-parallel QP 28 on the same inputs as hevc-18.0.json. Two pairs, old/new then new/old. All four MP4 hashes and sizes must agree. Wall seconds and peak RSS (macOS time -l) are medians. Inputs were used during development.",
+  "reference_method": "Separate ff, libx265, libx265, ff runs via examples/hevc_metrics.py _measure and examples/matched.py reference. Same source, default GOP policies, AAC copied where present. FFmpeg libx265 medium at previous CRF, median PSNR gap <=0.15 dB required. All frames decoded, PSNR and SSIM against input. Times exclude metric evaluation. Whole MP4 bytes.",
+  "cases": [
+    {
+      "id": "3255275",
+      "source": "Pexels 3255275",
+      "resolution": "3840x2160",
+      "fps": "25",
+      "frames": 260,
+      "aac": false,
+      "source_key_interval": 76,
+      "output_key_interval": 100,
+      "preset": "dense-parallel",
+      "qp": 28,
+      "repeats": 2,
+      "input": {
+        "sha256": "514107b98ebaf53069b2471234dd6eaa3d08ff6447433d06cbdea0cc6d822e13",
+        "bytes": 14985417
+      },
+      "old": {
+        "sha256": "ff720a26c2d3fc50204c76d5964ad369e69b4bd11b0bee3546257ab9d78f9398"
+      },
+      "new": {
+        "sha256": "6a6a3531f5eaf588abfb3975ee03581fed543493eecc6c711225bcf4b159abf8"
+      },
+      "output": {
+        "sha256": "c5cc72f3047764b09ec513ba2f82ad603de26c86c0b929b20056a58dfd705ac6",
+        "bytes": 3654197
+      },
+      "seconds": {
+        "old": [
+          15.04264829098247,
+          15.02558274997864
+        ],
+        "new": [
+          14.109155874990392,
+          13.957533250038978
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          729.234375,
+          713.359375
+        ],
+        "new": [
+          725.21875,
+          725.546875
+        ]
+      },
+      "old_seconds": 15.034115520480555,
+      "new_seconds": 14.033344562514685,
+      "speedup": 1.0713417692750005,
+      "old_rss_mib": 721.296875,
+      "new_rss_mib": 725.3828125,
+      "reference": {
+        "crf": 27.0,
+        "frames": 260,
+        "ff": {
+          "seconds": 16.837878686987096,
+          "rss_mib": 725.765625,
+          "bytes": 3654197.0,
+          "psnr": 47.030178,
+          "ssim": 0.990343
+        },
+        "libx265": {
+          "seconds": 15.838841104035964,
+          "rss_mib": 2179.390625,
+          "bytes": 2728103.0,
+          "psnr": 47.0866735,
+          "ssim": 0.991048
+        },
+        "samples": {
+          "ff": [
+            {
+              "seconds": 18.550532083027065,
+              "rss_mib": 712.5625,
+              "bytes": 3654197,
+              "psnr": 47.030178,
+              "ssim": 0.990343
+            },
+            {
+              "seconds": 15.125225290947128,
+              "rss_mib": 738.96875,
+              "bytes": 3654197,
+              "psnr": 47.030178,
+              "ssim": 0.990343
+            }
+          ],
+          "libx265": [
+            {
+              "seconds": 16.277457416057587,
+              "rss_mib": 2177.34375,
+              "bytes": 2727500,
+              "psnr": 47.084549,
+              "ssim": 0.991044
+            },
+            {
+              "seconds": 15.400224792014342,
+              "rss_mib": 2181.4375,
+              "bytes": 2728706,
+              "psnr": 47.088798,
+              "ssim": 0.991052
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gib",
+      "source": "testsrc2 with temporal noise",
+      "resolution": "1280x720",
+      "fps": "1",
+      "frames": 900,
+      "aac": false,
+      "source_key_interval": 12,
+      "output_key_interval": 4,
+      "preset": "dense-parallel",
+      "qp": 28,
+      "repeats": 2,
+      "input": {
+        "sha256": "36590c253bdb4604b2ff0d4ba36d4a63e06c0f5362c38b42b2a0bd2191c453ff",
+        "bytes": 1861302076
+      },
+      "old": {
+        "sha256": "ff720a26c2d3fc50204c76d5964ad369e69b4bd11b0bee3546257ab9d78f9398"
+      },
+      "new": {
+        "sha256": "6a6a3531f5eaf588abfb3975ee03581fed543493eecc6c711225bcf4b159abf8"
+      },
+      "output": {
+        "sha256": "74b8b3d3cd02f34d66d895098995366cb4eafac8b539aa348cc71aa2de82dbcc",
+        "bytes": 579906147
+      },
+      "seconds": {
+        "old": [
+          41.511949874984566,
+          42.38376620801864
+        ],
+        "new": [
+          28.09946412499994,
+          27.10758995899232
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          678.015625,
+          673.203125
+        ],
+        "new": [
+          765.21875,
+          742.90625
+        ]
+      },
+      "old_seconds": 41.947858041501604,
+      "new_seconds": 27.60352704199613,
+      "speedup": 1.520430235891424,
+      "old_rss_mib": 675.609375,
+      "new_rss_mib": 754.0625
+    },
+    {
+      "id": "hd",
+      "source": "Pexels 2098989",
+      "resolution": "1920x1080",
+      "fps": "30000/1001",
+      "frames": 1088,
+      "aac": true,
+      "source_key_interval": 250,
+      "output_key_interval": 120,
+      "preset": "dense-parallel",
+      "qp": 28,
+      "repeats": 2,
+      "input": {
+        "sha256": "725d7e2a4d435d025bf2b36f2a0e0b5cb4e86715e307cb38a52b775693c106ef",
+        "bytes": 174232642
+      },
+      "old": {
+        "sha256": "ff720a26c2d3fc50204c76d5964ad369e69b4bd11b0bee3546257ab9d78f9398"
+      },
+      "new": {
+        "sha256": "6a6a3531f5eaf588abfb3975ee03581fed543493eecc6c711225bcf4b159abf8"
+      },
+      "output": {
+        "sha256": "0b67938960473abdc3826069f48bc40208e0ac0f56651526d10fa228f283c7ad",
+        "bytes": 149890931
+      },
+      "seconds": {
+        "old": [
+          37.61345458298456,
+          31.921837000001688
+        ],
+        "new": [
+          28.027029207965825,
+          30.640454125008546
+        ]
+      },
+      "rss_mib": {
+        "old": [
+          520.46875,
+          689.109375
+        ],
+        "new": [
+          758.46875,
+          643.859375
+        ]
+      },
+      "old_seconds": 34.76764579149312,
+      "new_seconds": 29.333741666487185,
+      "speedup": 1.1919310608756195,
+      "old_rss_mib": 604.7890625,
+      "new_rss_mib": 701.1640625,
+      "reference": {
+        "crf": 22.7,
+        "frames": 1088,
+        "ff": {
+          "seconds": 29.148063000000548,
+          "rss_mib": 741.125,
+          "bytes": 149890931.0,
+          "psnr": 37.134008,
+          "ssim": 0.976941
+        },
+        "libx265": {
+          "seconds": 38.426359437493375,
+          "rss_mib": 686.4921875,
+          "bytes": 124982010.5,
+          "psnr": 37.1560805,
+          "ssim": 0.9781735
+        },
+        "samples": {
+          "ff": [
+            {
+              "seconds": 26.422246125002857,
+              "rss_mib": 751.984375,
+              "bytes": 149890931,
+              "psnr": 37.134008,
+              "ssim": 0.976941
+            },
+            {
+              "seconds": 31.873879874998238,
+              "rss_mib": 730.265625,
+              "bytes": 149890931,
+              "psnr": 37.134008,
+              "ssim": 0.976941
+            }
+          ],
+          "libx265": [
+            {
+              "seconds": 36.96421137498692,
+              "rss_mib": 674.828125,
+              "bytes": 124985536,
+              "psnr": 37.155843,
+              "ssim": 0.978171
+            },
+            {
+              "seconds": 39.88850749999983,
+              "rss_mib": 698.15625,
+              "bytes": 124978485,
+              "psnr": 37.156318,
+              "ssim": 0.978176
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
