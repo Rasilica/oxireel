@@ -1,5 +1,5 @@
-//! `import` on soundtracks that cannot be copied and on irregular frame times. FFmpeg builds each
-//! input. ff then runs with an empty PATH.
+//! `convert` for MKV and WebM on soundtracks that cannot be copied and on irregular frame times.
+//! FFmpeg builds each input. ff then runs with an empty PATH.
 use std::{fs, path::Path, process::Command};
 
 const FRAMES_PER_MS: usize = 48;
@@ -84,7 +84,7 @@ fn sound_keeps_its_time_and_lasts_as_long_as_the_video() {
         );
         ff(
             &dir,
-            &["import", &format!("{name}.mkv"), &format!("{name}.mp4")],
+            &["convert", &format!("{name}.mkv"), &format!("{name}.mp4")],
         )
         .unwrap_or_else(|e| panic!("{name}: {e}"));
         ff(
@@ -106,7 +106,7 @@ fn sound_keeps_its_time_and_lasts_as_long_as_the_video() {
         &dir,
         &format!("{video} {} {encode} flac flac.mkv", tone("2")),
     );
-    let error = ff(&dir, &["import", "flac.mkv", "flac.mp4"]).unwrap_err();
+    let error = ff(&dir, &["convert", "flac.mkv", "flac.mp4"]).unwrap_err();
     assert!(error.contains("use mute"), "{error}");
     assert!(!dir.join("flac.mp4").exists());
     fs::remove_dir_all(dir).unwrap();
@@ -136,7 +136,7 @@ fn missing_pictures_do_not_shift_later_ones() {
         let [mkv, mp4, yuv, pcm] =
             ["mkv", "mp4", "yuv", "pcm"].map(|kind| format!("{name}.{kind}"));
         for args in [
-            &["import", &mkv, &mp4][..],
+            &["convert", &mkv, &mp4][..],
             &["decode", &mp4, &yuv, "0"],
             &["decode-audio", &mp4, &pcm],
         ] {

@@ -29,9 +29,7 @@ impl Drop for PacketFile {
 }
 
 pub(crate) fn mux(video: &Path, pcm: impl Read, output: &Path, kbps: u32) -> io::Result<()> {
-    if !(64..=256).contains(&kbps) {
-        return Err(invalid("AAC bitrate must be 64..=256 kbps"));
-    }
+    super::check_bitrate(kbps)?;
     let path = output.with_extension("aac");
     let file = File::create_new(&path)?;
     let _cleanup = PacketFile(path.clone());
@@ -95,9 +93,7 @@ pub(super) fn encode_pcm(
     out: &mut impl Write,
     kbps: u32,
 ) -> io::Result<Audio> {
-    if !(64..=256).contains(&kbps) {
-        return Err(invalid("AAC bitrate must be 64..=256 kbps"));
-    }
+    super::check_bitrate(kbps)?;
     let bitrate = kbps * 1000;
     let mut encoder =
         AacEncoder::new(&EncoderOptions::new(48_000, 2).bitrate(bitrate)).map_err(encode_error)?;

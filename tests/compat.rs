@@ -55,7 +55,7 @@ impl Dir {
             Ok(_) => fs::read(self.0.join("out.pcm")).unwrap(),
             Err(_) => Vec::new(),
         };
-        self.ff("concat-av joined.mp4 out.mp4 out.mp4").unwrap();
+        self.ff("concat joined.mp4 out.mp4 out.mp4").unwrap();
         for name in ["out.mp4", "out.yuv", "out.pcm", "joined.mp4"] {
             let _ = fs::remove_file(self.0.join(name));
         }

@@ -7,12 +7,11 @@ use rusty_h264_encoder::{Encoder, EncoderConfig};
 use crate::mp4::mux::Muxer;
 use crate::mp4::{Edit, Rate};
 
-pub(crate) mod concat;
+mod concat;
 pub mod container;
 mod convert;
-mod gop;
+pub use concat::concat;
 pub use convert::{ConvertOptions, convert, convert_parallel, render};
-pub use gop::{compact, gop};
 pub use rusty_h264_encoder::Preset;
 mod effects;
 mod resample;
@@ -20,7 +19,7 @@ mod transform;
 mod transition;
 use crate::mp4::Sampling;
 use transform::Transform;
-pub use transition::transition;
+pub use transition::{Transition, transition};
 
 enum Resize {
     Nearest(Transform),
@@ -33,9 +32,9 @@ struct Pipeline {
 }
 
 impl Pipeline {
-    fn new(src: (usize, usize), dst: (usize, usize), edit: Option<&Edit>) -> io::Result<Self> {
-        let f = edit.map(|e| e.filters).unwrap_or_default();
-        let flip = edit.is_some_and(|e| e.flip);
+    fn new(src: (usize, usize), dst: (usize, usize), edit: &Edit) -> io::Result<Self> {
+        let f = edit.filters;
+        let flip = edit.flip;
         let effects = effects::Effects::new(
             src,
             f.crop,
@@ -98,8 +97,7 @@ impl std::fmt::Display for Stop {
 impl std::error::Error for Stop {}
 
 /// Decodes one AVC track and re-encodes it as an MP4 at `fps`, frame by frame.
-/// Without `edit` the decoded dimensions are kept. With `edit`, only frames in
-/// `[start, end)` are encoded, resized to `width` x `height` with the selected sampler and flipped horizontally after the resize if requested; decoding
+/// Only frames in `[start, end)` are encoded, resized to `width` x `height` with the selected sampler and flipped horizontally after the resize if requested; decoding
 /// stops after the last selected frame. `gray` neutralizes chroma (U = V =
 /// 128). With `audio`, the muxer copies it from `input`.
 pub(crate) fn transcode(
@@ -109,7 +107,7 @@ pub(crate) fn transcode(
     fps: impl Into<Rate>,
     gray: bool,
     audio: Option<&crate::mp4::Audio>,
-    edit: Option<&Edit>,
+    edit: &Edit,
 ) -> io::Result<()> {
     let fps = fps.into();
     let mut output = Some(output);
@@ -119,31 +117,29 @@ pub(crate) fn transcode(
     let decoded = crate::decode::decode_frames(&mut *input, track, |width, height, frame| {
         let current = index;
         index = index.saturating_add(1);
-        if let Some(e) = edit {
-            if current >= e.end {
-                return Err(Error::other(Stop));
-            }
-            if current < e.start {
-                return Ok(());
-            }
+        if current >= edit.end {
+            return Err(Error::other(Stop));
+        }
+        if current < edit.start {
+            return Ok(());
         }
         if session.is_none() {
             let out = output
                 .take()
                 .ok_or_else(|| Error::other("transcode output already consumed"))?;
-            let dst = edit.map_or((width, height), |e| (e.width as usize, e.height as usize));
+            let dst = (edit.width as usize, edit.height as usize);
             // Session::new validates the output size before Transform allocates for it.
-            session = Some(Session::new(out, dst.0 as u32, dst.1 as u32, fps)?);
+            session = Some(Session::new(out, edit.width, edit.height, fps)?);
             transform = Some(Pipeline::new((width, height), dst, edit)?);
         }
         let (Some(active), Some(transform)) = (session.as_mut(), transform.as_mut()) else {
             return Err(Error::other("missing encoder session"));
         };
         active.push_frame(transform.apply(frame)?, gray)?;
-        match edit {
-            Some(e) if current + 1 >= e.end => Err(Error::other(Stop)),
-            _ => Ok(()),
+        if current + 1 >= edit.end {
+            return Err(Error::other(Stop));
         }
+        Ok(())
     });
     if let Err(e) = decoded
         && !e.get_ref().is_some_and(|source| source.is::<Stop>())
@@ -387,7 +383,7 @@ mod tests {
             30,
             false,
             None,
-            None,
+            &edit(0, u32::MAX, 48, 32, false),
         )
         .unwrap();
         out.set_position(0);
@@ -409,7 +405,7 @@ mod tests {
             10,
             false,
             None,
-            None,
+            &edit(0, u32::MAX, w as u32, h as u32, false),
         )
         .unwrap();
         let mut gray = Cursor::new(Vec::new());
@@ -420,7 +416,7 @@ mod tests {
             10,
             true,
             None,
-            None,
+            &edit(0, u32::MAX, w as u32, h as u32, false),
         )
         .unwrap();
         let (color, gray) = (decoded(color), decoded(gray));
@@ -443,7 +439,7 @@ mod tests {
                 10,
                 false,
                 None,
-                None
+                &edit(0, u32::MAX, 16, 16, false)
             )
             .is_err()
         );
@@ -454,7 +450,7 @@ mod tests {
             0,
             false,
             None,
-            None,
+            &edit(0, u32::MAX, 16, 16, false),
         )
         .unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
@@ -486,7 +482,7 @@ mod tests {
             10,
             false,
             None,
-            Some(&e),
+            &e,
         )
         .unwrap();
         let info = probe(&out);
@@ -515,7 +511,7 @@ mod tests {
         src.set_position(0);
         let mut out = Cursor::new(Vec::new());
         let e = edit(0, 1, w as u32, h as u32, true);
-        transcode(&mut src, &mut out, 0, 10, false, None, Some(&e)).unwrap();
+        transcode(&mut src, &mut out, 0, 10, false, None, &e).unwrap();
         let luma = decoded(out);
         assert!(luma[2].abs_diff(200) <= 8 && luma[w - 3].abs_diff(40) <= 8);
     }
@@ -531,7 +527,7 @@ mod tests {
             10,
             false,
             None,
-            Some(&e),
+            &e,
         )
         .unwrap();
         assert_eq!(probe(&out).duration_ms, 100);
@@ -544,7 +540,7 @@ mod tests {
             10,
             false,
             None,
-            Some(&e),
+            &e,
         )
         .unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::UnexpectedEof);
@@ -561,7 +557,7 @@ mod tests {
             10,
             false,
             None,
-            Some(&e),
+            &e,
         )
         .unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
@@ -581,7 +577,7 @@ mod tests {
             rate,
             false,
             None,
-            None,
+            &edit(0, u32::MAX, 16, 16, false),
         )
         .unwrap();
         assert_eq!(probe(&out).tracks.len(), 1);
@@ -597,7 +593,7 @@ mod tests {
             bad,
             false,
             None,
-            None,
+            &edit(0, u32::MAX, 16, 16, false),
         )
         .unwrap_err();
         assert_eq!(err.kind(), io::ErrorKind::InvalidInput);

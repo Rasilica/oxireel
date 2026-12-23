@@ -208,19 +208,9 @@ fn configuration<R: Read + Seek>(
     Ok((data, children))
 }
 
-/// Decodes a non-fragmented HEVC MP4 track to planar 4:2:0 frames in display order.
-pub fn software_hevc(
-    input: impl Read + Seek,
-    track: u32,
-    ten: bool,
-    emit: impl FnMut(usize, usize, &[u8]) -> io::Result<()>,
-) -> io::Result<()> {
-    software_hevc_from(input, track, ten, 0, emit)
-}
-
-/// Like `software_hevc`, but emits only from display rank `first` and decodes only from the
-/// keyframe before it.
-pub(crate) fn software_hevc_from(
+/// Decodes a non-fragmented HEVC MP4 track to planar 4:2:0 frames in display order. Emits only
+/// from display rank `first` and decodes only from the keyframe before it.
+pub(crate) fn software_hevc(
     input: impl Read + Seek,
     track: u32,
     ten: bool,

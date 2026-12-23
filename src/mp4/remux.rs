@@ -232,8 +232,15 @@ fn copy_range(input: &mut File, output: &mut File, start: u64, len: u64) -> io::
     }
     Ok(())
 }
+/// Moves the index of a self-contained MP4 to the front without re-encoding. Never overwrites
+/// `output`.
+pub fn remux(input: &Path, output: &Path) -> io::Result<()> {
+    super::probe(io::BufReader::new(File::open(input)?))?;
+    crate::publish::publish(output, |partial| write(input, partial))
+}
+
 /// Reorders a self-contained MP4 to ftyp, moov, mdat without buffering media.
-pub(crate) fn write(input: &Path, output: &Path) -> io::Result<()> {
+fn write(input: &Path, output: &Path) -> io::Result<()> {
     let mut p = Parser {
         input: File::open(input)?,
         boxes: 0,

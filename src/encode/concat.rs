@@ -1,31 +1,48 @@
-//! Concatenate native MP4 video tracks into one video-only MP4.
-use std::io::{self, Error, ErrorKind, Read, Seek, Write};
-
+//! Join clips by re-encoding their pictures and, unless muted, their sound.
 use super::Session;
+use std::{
+    fs::File,
+    io::{self, BufReader, BufWriter, Error, ErrorKind, Read, Seek, Write},
+    path::{Path, PathBuf},
+};
 
-/// Re-encode two to 64 constant-rate AVC MP4s in order into a video-only MP4.
-/// All videos must have the same frame rate and decoded dimensions. Inputs
-/// containing audio are accepted only when `mute` is true. The output must be
-/// an empty stream positioned at zero; errors can leave it partially written.
-pub fn concat_native<R: Read + Seek>(
-    inputs: &mut [R],
-    output: impl Write + Seek,
-    mute: bool,
-) -> io::Result<()> {
+/// Join two to 64 MP4s of equal dimensions and constant frame rate in order. `audio_kbps` is the
+/// AAC bitrate, 64..=256, and None drops the sound. Silence replaces missing audio.
+pub fn concat(inputs: &[PathBuf], output: &Path, audio_kbps: Option<u32>) -> io::Result<()> {
     if !(2..=64).contains(&inputs.len()) {
         return Err(Error::new(
             ErrorKind::InvalidInput,
             "expected 2 to 64 inputs",
         ));
     }
+    let join = |video: &Path| {
+        let mut files = inputs
+            .iter()
+            .map(|p| File::open(p).map(BufReader::new))
+            .collect::<io::Result<Vec<_>>>()?;
+        let mut writer = BufWriter::new(File::create_new(video)?);
+        pictures(&mut files, &mut writer)?;
+        writer.flush()
+    };
+    if let Some(kbps) = audio_kbps {
+        crate::audio::check_bitrate(kbps)?;
+    }
+    crate::publish::publish(output, |partial| {
+        let Some(kbps) = audio_kbps else {
+            return join(partial);
+        };
+        let video = partial.with_file_name("joined.mp4");
+        join(&video)?;
+        crate::audio::join(inputs, &video, partial, kbps)
+    })
+}
 
+/// Writes a video-only MP4. The output must be an empty stream positioned at zero.
+fn pictures<R: Read + Seek>(inputs: &mut [R], output: impl Write + Seek) -> io::Result<()> {
     let mut tracks = Vec::with_capacity(inputs.len());
     let mut rate = None;
     for input in inputs.iter_mut() {
-        let (track, current_rate, _, audio) = crate::mp4::demux::native::inspect(input)?;
-        if audio.is_some() && !mute {
-            return Err(Error::new(ErrorKind::InvalidInput, "audio requires mute"));
-        }
+        let (track, current_rate, _, _) = crate::mp4::demux::native::inspect(input)?;
         if rate.is_some_and(|previous| previous != current_rate) {
             return Err(Error::new(ErrorKind::InvalidInput, "frame rates differ"));
         }
@@ -69,8 +86,8 @@ pub fn concat_native<R: Read + Seek>(
 
 #[cfg(test)]
 mod tests {
-    use super::concat_native;
-    use std::io::{self, Cursor};
+    use super::*;
+    use std::io::Cursor;
 
     fn video(width: usize, height: usize, frames: usize, fps: u32, luma: u8) -> Cursor<Vec<u8>> {
         let mut raw = Vec::new();
@@ -126,12 +143,10 @@ mod tests {
     }
 
     #[test]
-    fn audio_requires_mute_and_is_not_written() {
+    fn pictures_do_not_carry_audio() {
         let mut inputs = [video_with_audio(), video(16, 16, 1, 10, 80)];
-        let error = concat_native(&mut inputs, Cursor::new(Vec::new()), false).unwrap_err();
-        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
         let mut output = Cursor::new(Vec::new());
-        concat_native(&mut inputs, &mut output, true).unwrap();
+        pictures(&mut inputs, &mut output).unwrap();
         output.set_position(0);
         let info = crate::mp4::probe(output).unwrap();
         assert_eq!(info.tracks.len(), 1);
@@ -143,7 +158,7 @@ mod tests {
     fn concatenates_frames_in_input_order() {
         let mut inputs = [video(16, 16, 2, 10, 50), video(16, 16, 3, 10, 190)];
         let mut output = Cursor::new(Vec::new());
-        concat_native(&mut inputs, &mut output, false).unwrap();
+        pictures(&mut inputs, &mut output).unwrap();
         output.set_position(0);
         let info = crate::mp4::probe(&mut output).unwrap();
         assert_eq!(info.tracks.len(), 1);
@@ -162,16 +177,16 @@ mod tests {
     fn rejects_different_rates_and_dimensions() {
         for second in [video(16, 16, 1, 20, 80), video(32, 16, 1, 10, 80)] {
             let mut inputs = [video(16, 16, 1, 10, 80), second];
-            assert!(concat_native(&mut inputs, Cursor::new(Vec::new()), false).is_err());
+            assert!(pictures(&mut inputs, Cursor::new(Vec::new())).is_err());
         }
     }
 
     #[test]
     fn requires_two_to_sixty_four_inputs() {
         for count in [0, 1, 65] {
-            let mut inputs: Vec<_> = (0..count).map(|_| Cursor::new(Vec::<u8>::new())).collect();
-            let error = concat_native(&mut inputs, Cursor::new(Vec::new()), false).unwrap_err();
-            assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+            let inputs = vec![PathBuf::from("missing.mp4"); count];
+            let error = concat(&inputs, Path::new("out.mp4"), None).unwrap_err();
+            assert_eq!(error.kind(), ErrorKind::InvalidInput);
         }
     }
 }

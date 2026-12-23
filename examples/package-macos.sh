@@ -8,11 +8,7 @@ name="ff-$version-macos-$(uname -m)"
 root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 mkdir -p "$root/$name/bindings" target/dist
-cp target/release/ff docs/usage.ko.md docs/davis-hevc-13.5.json docs/davis-hevc-13.6.json \
-    docs/davis-hevc-13.7.json docs/davis-hevc-13.8.json docs/davis-hevc-13.9.json \
-    docs/hevc-14.0.json docs/hevc-15.0.json docs/hevc-15.1.json examples/hevc_delta.py \
-    docs/hevc-16.0.json docs/hevc-17.0.json docs/hevc-18.0.json docs/hevc-19.0.json docs/hevc-20.0.json docs/hevc-21.0.json docs/hevc-22.0.json docs/hevc-23.0.json examples/hevc_speed.py examples/benchmark.sh examples/matched.py \
-    examples/davis.py examples/corpus.py examples/hevc_metrics.py examples/compat.py "$root/$name/"
+cp target/release/ff LICENSE README.md docs/usage.ko.md examples/compat.py "$root/$name/"
 cp vendor/nanocodec-encoder/LICENSE "$root/$name/nanocodec-encoder-LICENSE"
 cp vendor/nanocodec-encoder/THIRD_PARTY.md "$root/$name/nanocodec-encoder-THIRD_PARTY.md"
 cp bindings/ff.h bindings/ff.js bindings/ff.py bindings/README.md "$root/$name/bindings/"

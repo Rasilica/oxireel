@@ -69,7 +69,7 @@ fn native_cli_roundtrip() {
         &["encode", "in.yuv", "in.mp4", "32", "32", "25"][..],
         &["convert", "in.mp4", "fast.mp4", "fps=50", "--progress"],
         &[
-            "concat-av",
+            "concat",
             "bitrate=128",
             "joined.mp4",
             "fast.mp4",

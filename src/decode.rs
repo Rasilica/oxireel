@@ -158,37 +158,6 @@ pub fn decode(input: impl Read + Seek, mut output: impl Write, track: u32) -> io
     decode_frames(input, track, |_, _, frame| output.write_all(frame))
 }
 
-/// Write coded-orientation, constant-rate video to a non-seekable Y4M sink.
-pub fn y4m(mut input: impl Read + Seek, mut out: impl Write) -> io::Result<()> {
-    let plan = crate::mp4::demux::timeline::read(&mut input, None, true)?;
-    if plan
-        .ends
-        .iter()
-        .enumerate()
-        .any(|(i, &n)| n as usize != i + 1)
-    {
-        return Err(invalid("irregular presentation times"));
-    }
-    let mut count = 0;
-    decode_frames(input, plan.video, |w, h, frame| {
-        if count == 0 {
-            writeln!(
-                out,
-                "YUV4MPEG2 W{w} H{h} F{}:{} Ip A0:0 C420mpeg2",
-                plan.rate.num, plan.rate.den
-            )?;
-        }
-        out.write_all(b"FRAME\n")?;
-        out.write_all(frame)?;
-        count += 1;
-        Ok(())
-    })?;
-    if count != plan.ends.len() {
-        return Err(invalid("incomplete frame sequence"));
-    }
-    out.flush()
-}
-
 /// Calls `emit(width, height, frame)` for each display-ordered YUV420 frame of an AVC or HEVC
 /// track. Ten-bit and HDR HEVC is converted to 8-bit SDR.
 pub(crate) fn decode_frames(
@@ -249,12 +218,12 @@ fn decode_hevc(
     mut emit: impl FnMut(usize, usize, Vec<u8>) -> io::Result<()>,
 ) -> io::Result<()> {
     if !format.ten {
-        return hevc::software_hevc_from(input, track, false, first, |w, h, data| {
+        return hevc::software_hevc(input, track, false, first, |w, h, data| {
             emit(w, h, data.to_vec())
         });
     }
     let sdr = crate::tonemap::Sdr::new(format.transfer);
-    hevc::software_hevc_from(input, track, true, first, |w, h, data| {
+    hevc::software_hevc(input, track, true, first, |w, h, data| {
         emit(w, h, sdr.convert(w, h, data)?)
     })
 }

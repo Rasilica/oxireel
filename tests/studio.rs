@@ -23,16 +23,6 @@ fn timed_overlay() {
     };
     assert!(!run("400").status.success());
     assert!(!dir.join("out.mp4").exists());
-    let pipe = Command::new(env!("CARGO_BIN_EXE_ff"))
-        .current_dir(&dir)
-        .env("PATH", "")
-        .args(["y4m", "in.mp4"])
-        .output()
-        .unwrap();
-    assert!(pipe.status.success());
-    let header = b"YUV4MPEG2 W64 H64 F25:1 Ip A0:0 C420mpeg2\n";
-    assert!(pipe.stdout.starts_with(header));
-    assert_eq!(pipe.stdout.len(), header.len() + 25 * (6144 + 6));
     let result = run("800");
     assert!(
         result.status.success(),

@@ -14,11 +14,24 @@ use std::{
     path::{Path, PathBuf},
 };
 
+const MAX_VOLUME: u32 = 400;
+
 #[derive(Clone, Copy)]
 pub struct Effects {
+    /// Percent, 0..=400.
     pub volume: u32,
     pub fade_in_ms: u32,
     pub fade_out_ms: u32,
+}
+
+impl Default for Effects {
+    fn default() -> Self {
+        Self {
+            volume: 100,
+            fade_in_ms: 0,
+            fade_out_ms: 0,
+        }
+    }
 }
 
 fn invalid(message: &'static str) -> io::Error {
@@ -30,13 +43,9 @@ pub(crate) fn boundary(frames: u64, rate: Rate) -> u64 {
     (frames * 48000 * u64::from(rate.den) + u64::from(rate.num) / 2) / u64::from(rate.num)
 }
 
-/// Decode the first AAC-LC stream in MP4 or M4A to interleaved 48 kHz stereo s16le.
-pub fn decode(mut input: impl io::Read + io::Seek, output: impl Write) -> io::Result<()> {
-    decode_track(&mut input, output, 0)
-}
-
-/// Decode one zero-based audio stream, excluding non-audio tracks.
-pub fn decode_track(
+/// Decode one AAC-LC stream of an MP4 or M4A to interleaved 48 kHz stereo s16le.
+/// `index` counts audio tracks from zero.
+pub fn decode(
     mut input: impl io::Read + io::Seek,
     output: impl Write,
     index: u32,
@@ -151,55 +160,40 @@ fn soundtrack(inputs: &[PathBuf], mut output: impl Write, fx: Effects) -> io::Re
     output.flush()
 }
 
-/// Copy one video's picture while editing audio, or join compatible clips.
-pub fn process(inputs: &[PathBuf], output: &Path, effects: Option<Effects>) -> io::Result<()> {
-    process_at(inputs, output, effects, 192)
+pub(crate) fn check_bitrate(kbps: u32) -> io::Result<()> {
+    if !(64..=256).contains(&kbps) {
+        return Err(invalid("AAC bitrate must be 64..=256 kbps"));
+    }
+    Ok(())
 }
 
-/// Process compatible clips at a target AAC bitrate of 64 to 256 kbps.
-pub fn process_at(
+/// Change the volume and fade the sound of one MP4, copying its picture.
+/// `kbps` is the AAC bitrate, 64..=256.
+pub fn edit(input: &Path, output: &Path, effects: Effects, kbps: u32) -> io::Result<()> {
+    if effects.volume > MAX_VOLUME {
+        return Err(invalid("volume must be 0..400"));
+    }
+    crate::publish::publish(output, |partial| {
+        mux(&[input.to_path_buf()], input, partial, effects, kbps)
+    })
+}
+
+/// Adds the sound of `inputs`, one after another, to the already joined `video`.
+pub(crate) fn join(inputs: &[PathBuf], video: &Path, output: &Path, kbps: u32) -> io::Result<()> {
+    mux(inputs, video, output, Effects::default(), kbps)
+}
+
+fn mux(
     inputs: &[PathBuf],
+    video: &Path,
     output: &Path,
-    effects: Option<Effects>,
+    effects: Effects,
     kbps: u32,
 ) -> io::Result<()> {
-    if !(64..=256).contains(&kbps) {
-        return Err(invalid("expected 64..256 kbps"));
-    }
-    let fx = match (inputs.len(), effects) {
-        (1, Some(fx)) if fx.volume <= 400 => fx,
-        (2..=64, None) => Effects {
-            volume: 100,
-            fade_in_ms: 0,
-            fade_out_ms: 0,
-        },
-        _ => return Err(invalid("invalid audio options or input count")),
-    };
-    let paths = inputs
-        .iter()
-        .map(|p| p.canonicalize())
-        .collect::<io::Result<Vec<_>>>()?;
-    crate::video::publish(output, |partial| {
-        let mux = |video: &Path| {
-            pipe(
-                |w| soundtrack(&paths, w, fx),
-                |r| codec::mux(video, r, partial, kbps),
-            )
-        };
-        if paths.len() == 1 {
-            return mux(&paths[0]);
-        }
-        let video = partial.with_file_name("joined.mp4");
-        let mut files = paths
-            .iter()
-            .map(|p| File::open(p).map(BufReader::new))
-            .collect::<io::Result<Vec<_>>>()?;
-        let mut writer = BufWriter::new(File::create_new(&video)?);
-        crate::mp4::concat_native(&mut files, &mut writer, true)?;
-        writer.flush()?;
-        drop(writer);
-        mux(&video)
-    })
+    pipe(
+        |w| soundtrack(inputs, w, effects),
+        |r| codec::mux(video, r, output, kbps),
+    )
 }
 
 #[test]

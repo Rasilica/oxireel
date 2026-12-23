@@ -1,4 +1,4 @@
-//! Single rendition VOD using the same fragment writer as stream.
+//! Single rendition HLS and DASH for video on demand.
 use super::*;
 use std::{
     fs::{self, File},
@@ -97,7 +97,7 @@ fn write_part(
 fn hls(p: &mut Source, dir: &Path, moov: Atom, media: &[Media]) -> io::Result<()> {
     let ids = media.iter().map(|m| m.track.id);
     let mut init = boxed(b"ftyp", b"iso6\0\0\0\0iso6mp41")?;
-    init.extend(movie(p, moov, ids, None, true)?);
+    init.extend(movie(p, moov, ids, None)?);
     fs::write(dir.join("init.mp4"), init)?;
     let video = &media[0];
     let scale = u64::from(video.track.scale);
@@ -145,7 +145,7 @@ fn dash(
         let kind = m.kind;
         let scale = m.track.scale;
         let mut init = boxed(b"ftyp", b"iso6\0\0\0\0iso6mp41dash")?;
-        init.extend(movie(p, moov, [m.track.id], Some(m.atom), true)?);
+        init.extend(movie(p, moov, [m.track.id], Some(m.atom))?);
         fs::write(dir.join(format!("{kind}-init.mp4")), init)?;
         let mut timeline = String::new();
         let mut peak = 0;
@@ -237,7 +237,7 @@ pub fn package(input: &Path, output: &Path, dash_output: bool) -> io::Result<()>
             kind: "audio",
         });
     }
-    crate::package::in_new_directory(output, |dir| {
+    crate::publish::in_new_directory(output, |dir| {
         if dash_output {
             dash(&mut p, dir, moov, &media, dimensions)
         } else {

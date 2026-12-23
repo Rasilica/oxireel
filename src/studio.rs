@@ -111,7 +111,7 @@ impl Project {
         output: &Path,
         progress: impl FnMut(u32, u32) -> io::Result<()>,
     ) -> io::Result<()> {
-        crate::video::publish(output, |temp| {
+        crate::publish::publish(output, |temp| {
             crate::encode::render(
                 BufReader::new(File::open(input)?),
                 File::create_new(temp)?,

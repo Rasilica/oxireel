@@ -3,13 +3,12 @@ pub(crate) mod clip;
 mod fragment;
 pub use fragment::flatten;
 pub(crate) mod demux;
-pub use crate::encode::concat::concat_native;
 pub(crate) mod mux;
 pub(crate) mod remux;
 pub(crate) use demux::avc_samples;
 pub use demux::extract;
-pub use demux::hevc::software_hevc;
-pub use demux::stream::{live, stream, vod::package};
+pub use demux::stream::vod::package;
+pub use remux::remux;
 use std::io::{self, Error, ErrorKind, Read, Seek, SeekFrom};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,32 +93,10 @@ pub(crate) struct Audio {
     pub priming: u32,
 }
 
-/// Re-encode one constant-rate AVC track and copy optional AAC packets.
+/// Keep the frames shown in [start_ms, end_ms) and the AAC packets that go with them. Crops and
+/// rotates before resizing to the requested dimensions.
 /// The caller supplies a new, empty output stream positioned at zero.
-pub fn transcode_native(
-    mut input: impl Read + Seek,
-    output: impl io::Write + Seek,
-    gray: bool,
-) -> io::Result<()> {
-    let (track, rate, count, audio) = demux::native::inspect(&mut input)?;
-    let audio = match audio {
-        Some(a) if rate.den != 1 => Some(clip::clip(a, rate, 0, count)?),
-        other => other,
-    };
-    crate::encode::transcode(&mut input, output, track, rate, gray, audio.as_ref(), None)
-}
-
-/// Select frames by presentation time in [start_ms, end_ms), aligning AAC to the frames.
-pub fn edit_native(
-    input: impl Read + Seek,
-    output: impl io::Write + Seek,
-    options: EditOptions,
-) -> io::Result<()> {
-    edit_filtered(input, output, options, Filters::default())
-}
-
-/// Apply source-space cropping and rotation before resizing to the requested dimensions.
-pub fn edit_filtered(
+pub fn edit(
     mut input: impl Read + Seek,
     output: impl io::Write + Seek,
     options: EditOptions,
@@ -161,7 +138,7 @@ pub fn edit_filtered(
         rate,
         options.gray,
         audio.as_ref(),
-        Some(&edit),
+        &edit,
     )
 }
 
@@ -445,7 +422,13 @@ mod tests {
             flip: false,
             gray: false,
         };
-        let err = edit_native(Cursor::new([]), Cursor::new(Vec::new()), options).unwrap_err();
+        let err = edit(
+            Cursor::new([]),
+            Cursor::new(Vec::new()),
+            options,
+            Filters::default(),
+        )
+        .unwrap_err();
         assert_eq!(err.kind(), ErrorKind::InvalidInput);
     }
 

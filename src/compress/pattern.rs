@@ -1,3 +1,4 @@
+//! Motion between the first two pictures of a GOP.
 #[derive(Clone, Copy, Default)]
 pub(super) struct MotionHint {
     pub(super) discount: i32,
@@ -5,8 +6,7 @@ pub(super) struct MotionHint {
 }
 
 impl MotionHint {
-    pub(super) fn measure(first: &[u8], next: &[u8], width: usize, preset: super::Preset) -> Self {
-        // Preserve the key QP schedule for all presets. Only lean needs block matching.
+    pub(super) fn measure(first: &[u8], next: &[u8], width: usize) -> Self {
         let samples = first.iter().zip(next).step_by(17);
         let count = samples.len() as u64;
         let sad: u64 = samples.map(|(a, b)| u64::from(a.abs_diff(*b))).sum();
@@ -19,11 +19,7 @@ impl MotionHint {
         };
         Self {
             discount,
-            pattern: if preset == super::Preset::Lean {
-                Pattern::measure(first, next, width)
-            } else {
-                Pattern::Still
-            },
+            pattern: Pattern::measure(first, next, width),
         }
     }
 }

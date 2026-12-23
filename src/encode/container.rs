@@ -1,5 +1,5 @@
-//! Matroska/WebM demux, decode and fixed-rate MP4 import.
-use super::{Rate, Session};
+//! Matroska and WebM: metadata, packets, decoding and conversion to a constant-rate MP4.
+use super::{ConvertOptions, Rate, Session};
 use crate::{
     matroska::{Packet, Track, read},
     mp4::demux,
@@ -17,9 +17,10 @@ mod vp9;
 pub(crate) fn bad(s: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, s)
 }
-fn ebml(r: &mut (impl Read + Seek)) -> io::Result<bool> {
-    let mut head = [0; 4];
-    r.read_exact(&mut head)?;
+/// Whether the input starts like Matroska or WebM. Rewinds it.
+pub fn is_matroska(r: &mut (impl Read + Seek)) -> io::Result<bool> {
+    let mut head = Vec::with_capacity(4);
+    r.by_ref().take(4).read_to_end(&mut head)?;
     r.rewind()?;
     Ok(head == [0x1a, 0x45, 0xdf, 0xa3])
 }
@@ -72,7 +73,7 @@ pub fn extract(
     track: u32,
     sample: u32,
 ) -> io::Result<()> {
-    if !ebml(&mut r)? {
+    if !is_matroska(&mut r)? {
         return crate::mp4::extract(r, out, track, sample);
     }
     let index = read(&mut r)?;
@@ -85,7 +86,7 @@ pub fn extract(
 }
 
 pub fn decode(mut r: impl Read + Seek, mut out: impl Write, track: u32) -> io::Result<()> {
-    if !ebml(&mut r)? {
+    if !is_matroska(&mut r)? {
         return crate::decode::decode(r, out, track);
     }
     let index = read(&mut r)?;
@@ -227,7 +228,21 @@ fn constant_rate(pts: &[i64], default_ns: u64) -> Option<Rate> {
     Some(fps)
 }
 
-pub fn import(input: &Path, out: &Path, mute: bool) -> io::Result<()> {
+/// Convert a Matroska or WebM file to a constant-rate AVC MP4 with AAC, like `convert` does for
+/// MP4 and MOV. `options` must leave `fps`, `audio` and `flip` unset. Never overwrites `out`.
+pub fn convert(
+    input: &Path,
+    out: &Path,
+    options: ConvertOptions,
+    mut progress: impl FnMut(u32, u32) -> io::Result<()>,
+) -> io::Result<()> {
+    if options.fps.is_some() || options.audio.is_some() || options.flip {
+        return Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "fps, audio and hflip are not supported for MKV and WebM, convert to MP4 first",
+        ));
+    }
+    let mute = options.mute;
     let mut r = BufReader::new(File::open(input)?);
     let index = read(&mut r)?;
     let mut videos = index.tracks.iter().filter(|t| t.codec.starts_with("V_"));
@@ -238,11 +253,12 @@ pub fn import(input: &Path, out: &Path, mute: bool) -> io::Result<()> {
         return Err(bad("expected one video and optional audio"));
     }
     let (fps, start, ends) = timing(video, audio)?;
-    let n = ends.last().copied().map_or(0, u64::from);
+    let total = ends.last().copied().unwrap_or(0);
+    let n = u64::from(total);
     let ticks = |scale: u32| {
         (n * u64::from(fps.den) * u64::from(scale) + u64::from(fps.num) / 2) / u64::from(fps.num)
     };
-    crate::video::publish(out, |partial| {
+    crate::publish::publish(out, |partial| {
         // Encoding the video takes minutes, so audio that cannot be used is reported first.
         let sound = match audio {
             None => None,
@@ -256,15 +272,18 @@ pub fn import(input: &Path, out: &Path, mute: bool) -> io::Result<()> {
             }),
         };
         let mut writer = BufWriter::new(File::create_new(partial)?);
-        let mut session = Session::new(&mut writer, video.width, video.height, fps)?;
+        let mut session =
+            Session::configured(&mut writer, video.width, video.height, fps, options)?;
+        progress(0, total)?;
         let mut ends = ends.into_iter();
         let mut written = 0;
         frames(&mut r, video, |f| {
             let end = ends.next().ok_or_else(|| bad("extra decoded frame"))?;
-            for _ in written..end {
-                session.push_frame(f, false)?;
+            while written < end {
+                session.push_frame(f, options.gray)?;
+                written += 1;
+                progress(written, total)?;
             }
-            written = end;
             Ok(())
         })?;
         let mux = session.finish()?;

@@ -110,7 +110,7 @@ fn edit(input: &Path, output: &Path, options: &[&str]) -> Output {
     cli(&args)
 }
 fn concat(output: &Path, inputs: &[&Path]) -> Output {
-    let mut args = vec![OsStr::new("concat-av"), output.as_os_str()];
+    let mut args = vec![OsStr::new("concat"), output.as_os_str()];
     args.extend(inputs.iter().map(|p| p.as_os_str()));
     cli(&args)
 }

@@ -1,10 +1,14 @@
 //! One-frame rendezvous keeps memory independent of overlap duration.
 use super::*;
-use crate::{
-    delivery::Transition,
-    mp4::demux::{native, timeline},
-};
+use crate::mp4::demux::{native, timeline};
 use std::{fs::File, io::BufReader, path::Path, sync::mpsc::sync_channel};
+
+#[derive(Clone, Copy)]
+pub enum Transition {
+    Fade,
+    WipeLeft,
+    SlideRight,
+}
 
 fn invalid() -> Error {
     Error::new(
@@ -69,7 +73,7 @@ pub fn transition(
         return Err(invalid());
     }
     let n = overlap as u32;
-    crate::video::publish(out, |partial| {
+    crate::publish::publish(out, |partial| {
         let tmp = partial.with_file_name("video.mp4");
         let path = if audio { tmp.as_path() } else { partial };
         let mut writer = io::BufWriter::new(File::create_new(path)?);

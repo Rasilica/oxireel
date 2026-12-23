@@ -1,5 +1,5 @@
 //! Limited-range BT.2020 non-constant luminance PQ or HLG to limited-range BT.709 SDR.
-use std::io::{self, Read, Seek, Write};
+use std::io;
 
 fn nits(x: f64) -> f64 {
     let p = x.clamp(0., 1.).powf(32. / 2523.);
@@ -92,13 +92,6 @@ fn map(
     })?;
     Ok(dst)
 }
-/// Input must be limited-range BT.2020 PQ Main10. Output is planar yuv420p.
-pub fn pq(input: impl Read + Seek, track: u32, mut out: impl Write) -> io::Result<()> {
-    crate::mp4::software_hevc(input, track, true, |w, h, data| {
-        out.write_all(&map(w, h, data, &|c| c.map(nits), &transfer)?)
-    })
-}
-
 const TABLE: usize = 1 << 14;
 
 /// A curve sampled over 0..=1.

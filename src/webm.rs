@@ -319,12 +319,9 @@ impl Session {
     }
 }
 
-/// Export the first AVC video and optional AAC audio track as AV1/Opus WebM.
-pub fn export(input: &Path, output: &Path) -> io::Result<()> {
-    export_threads(input, output, 1)
-}
-/// Encode AV1 with a bounded worker pool and resolution-aware tiles.
-pub fn export_threads(input: &Path, output: &Path, threads: usize) -> io::Result<()> {
+/// Export the first AVC video and optional AAC audio track as AV1/Opus WebM, encoding with one to
+/// eight threads and resolution-aware tiles.
+pub fn export(input: &Path, output: &Path, threads: usize) -> io::Result<()> {
     if !(1..=8).contains(&threads) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -332,7 +329,7 @@ pub fn export_threads(input: &Path, output: &Path, threads: usize) -> io::Result
         ));
     }
     let input = input.canonicalize()?;
-    crate::video::publish(output, |partial| {
+    crate::publish::publish(output, |partial| {
         let mut source = BufReader::new(File::open(&input)?);
         if crate::mp4::demux::timeline::read(&mut source, None, true)?.rotation != 0 {
             return Err(err("normalize rotation with convert before WebM export"));
@@ -345,7 +342,7 @@ pub fn export_threads(input: &Path, output: &Path, threads: usize) -> io::Result
                 .write(true)
                 .create_new(true)
                 .open(path)?;
-            crate::audio::decode(File::open(&input)?, &mut pcm)?;
+            crate::audio::decode(File::open(&input)?, &mut pcm, 0)?;
             pcm.seek(SeekFrom::Start(0))?;
             Some(Audio::new(pcm)?)
         } else {

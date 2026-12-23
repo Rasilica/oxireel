@@ -1,140 +1,28 @@
-//! One key-frame lookahead per closed GOP. The worker encodes frame n
-//! while the caller decodes n+1. Only the caller writes to the MP4.
-use super::{MotionEncoder, Worker};
-use crate::{mp4::mux::Muxer, quality::preset_config};
+//! Closed GOPs, each on its own encoder. The first two frames of a GOP choose its settings.
+//! Only the caller writes to the MP4, in presentation order.
+use super::{
+    Size, lean,
+    pattern::MotionHint,
+    worker::{FrameEncoder, Worker},
+};
+use crate::mp4::mux::Muxer;
 use nanocodec::{EncoderConfig, FrameRate};
 use std::{
     collections::VecDeque,
     io::{self, Seek, Write},
-    sync::Arc,
 };
-
-mod lean;
-
-mod pattern;
-use pattern::MotionHint;
-
-#[derive(Default, Clone, Copy, PartialEq, Eq)]
-enum Preset {
-    #[default]
-    Adaptive,
-    Efficient,
-    Dense,
-    Archive,
-    Lean,
-}
-
-impl Adaptive {
-    pub(crate) fn dense() -> Self {
-        Self {
-            preset: Preset::Dense,
-            ..Self::default()
-        }
-    }
-
-    pub(crate) fn dense_parallel() -> Self {
-        Self {
-            parallel: Some(Parallel::default()),
-            ..Self::dense()
-        }
-    }
-
-    pub(crate) fn archive() -> Self {
-        Self {
-            preset: Preset::Archive,
-            ..Self::default()
-        }
-    }
-
-    pub(crate) fn archive_parallel() -> Self {
-        Self {
-            parallel: Some(Parallel::default()),
-            ..Self::archive()
-        }
-    }
-
-    pub(crate) fn lean(parallel: bool) -> Self {
-        Self {
-            preset: Preset::Lean,
-            parallel: parallel.then(Parallel::default),
-            ..Self::default()
-        }
-    }
-
-    pub(crate) fn efficient() -> Self {
-        Self {
-            preset: Preset::Efficient,
-            ..Self::default()
-        }
-    }
-}
-
-impl Preset {
-    fn config(
-        self,
-        (w, h): (usize, usize),
-        fps: FrameRate,
-        qp: u8,
-        hint: MotionHint,
-    ) -> io::Result<EncoderConfig> {
-        let preset = if self == Self::Archive {
-            "veryslow"
-        } else {
-            "slow"
-        };
-        let mut config = preset_config(w, h, fps, qp, preset)?;
-        // Keep the scaling list and chroma offsets stable across GOPs.
-        config.key_qp_offset = Some(hint.discount);
-        config.params.set("hevc.scaling_list", 0.0);
-        config.params.set("hevc.chroma_qp_offset", 0.0);
-        if self != Self::Archive {
-            // Skip coarse walks on quiet blocks.
-            config.params.set("analysis.predict_trigger", 1.0);
-            config.params.set("analysis.predict_floor_per_sample", 2.0);
-        }
-        if matches!(self, Self::Dense | Self::Lean | Self::Efficient) {
-            config.params.set("decision.winner_walk_keeps_skip", 0.0);
-            // Recompute sample adaptive offsets on every picture and row.
-            config.params.set("hevc.sao_stats_row_step", 1.0);
-            config.params.set("hevc.sao_search_interval", 1.0);
-            config.params.set("hevc.lambda_scale", 1.02);
-        }
-        match self {
-            Preset::Adaptive => config.params.set("decision.winner_walk_steps", 1.0),
-            Preset::Efficient => {
-                config.params.set("decision.winner_walk_steps", 3.0);
-                config.params.set("decision.final_stage", 1.0);
-                config.params.set("hevc.coarse_inter_intra", 0.0);
-            }
-            // Balance the extra search against output size at dense's QP 28.
-            Preset::Archive => config.params.set("hevc.lambda_scale", 1.24),
-            Preset::Dense | Preset::Lean => {
-                // Spend search time on smaller blocks only when quadrant
-                // motion differs by >= 2 pixels and luma SAD drops >= 15%.
-                config.params.set("planner.inter_floor_motion_gate", 2.0);
-                config.params.set("planner.inter_floor_sad_ratio", 0.85);
-                config.params.set("decision.winner_walk_steps", 2.0);
-                if self == Preset::Lean {
-                    lean::tune(&mut config.params, hint, w.saturating_mul(h));
-                }
-            }
-        }
-        Ok(config)
-    }
-}
 
 #[derive(Default)]
 enum State {
     #[default]
     Start,
     Key(Vec<u8>),
-    Running(Worker<Vec<u8>>, usize),
+    Running(Worker, usize),
 }
 
 #[derive(Default)]
-pub(crate) struct Adaptive {
+pub(super) struct Gops {
     state: State,
-    preset: Preset,
     parallel: Option<Parallel>,
 }
 
@@ -152,7 +40,7 @@ fn fits_budget(frames: usize, bytes: usize, next: usize, limit: usize) -> bool {
 }
 
 struct Gop {
-    worker: Worker<Vec<u8>>,
+    worker: Worker,
     sizes: VecDeque<usize>,
     closed: bool,
 }
@@ -242,8 +130,7 @@ impl Parallel {
         &mut self,
         data: Vec<u8>,
         last: bool,
-        size: (usize, usize),
-        preset: Preset,
+        size: Size,
         config: impl FnOnce(MotionHint) -> io::Result<EncoderConfig>,
         mux: &mut Muxer<impl Write + Seek>,
     ) -> io::Result<()> {
@@ -270,15 +157,9 @@ impl Parallel {
         }
         if starting || self.key.is_some() {
             let hint = self.key.as_ref().map_or_else(MotionHint::default, |key| {
-                MotionHint::measure(&key[..pixels], &data[..pixels], size.0, preset)
+                MotionHint::measure(&key[..pixels], &data[..pixels], size.0)
             });
-            let worker = Worker::spawn_buffered(
-                config(hint)?,
-                true,
-                MotionEncoder::encode,
-                self.frame_limit(),
-                self.frame_limit(),
-            )?;
+            let worker = Worker::spawn(config(hint)?, self.frame_limit(), self.frame_limit())?;
             self.workers.push_back(Gop {
                 worker,
                 sizes: VecDeque::new(),
@@ -286,20 +167,27 @@ impl Parallel {
             });
             if let Some(key) = self.key.take() {
                 let gop = self.workers.back_mut().unwrap();
-                gop.worker.send(&Arc::new(key))?;
+                gop.worker.send(key)?;
                 gop.sizes.push_back(expected);
             }
         }
         let gop = self.workers.back_mut().unwrap();
-        gop.worker.send(&Arc::new(data))?;
+        gop.worker.send(data)?;
         gop.sizes.push_back(expected);
         gop.closed = last;
         Ok(())
     }
 }
 
-impl Adaptive {
-    pub(crate) fn finish(&mut self, mux: &mut Muxer<impl Write + Seek>) -> io::Result<()> {
+impl Gops {
+    pub(super) fn new(parallel: bool) -> Self {
+        Self {
+            state: State::Start,
+            parallel: parallel.then(Parallel::default),
+        }
+    }
+
+    pub(super) fn finish(&mut self, mux: &mut Muxer<impl Write + Seek>) -> io::Result<()> {
         if let Some(parallel) = self.parallel.as_mut() {
             if parallel.key.is_some() || parallel.workers.back().is_some_and(|g| !g.closed) {
                 return Err(io::Error::new(
@@ -314,32 +202,32 @@ impl Adaptive {
         Ok(())
     }
 
-    pub(crate) fn push(
+    pub(super) fn push(
         &mut self,
         data: Vec<u8>,
         last: bool,
-        size: (usize, usize),
+        size: Size,
         fps: FrameRate,
         qp: u8,
         mux: &mut Muxer<impl Write + Seek>,
     ) -> io::Result<()> {
-        let config = |hint| self.preset.config(size, fps, qp, hint);
+        let config = |hint| lean::config(size, fps, qp, hint);
         if let Some(parallel) = &mut self.parallel {
-            return parallel.push(data, last, size, self.preset, config, mux);
+            return parallel.push(data, last, size, config, mux);
         }
         self.push_serial::<1>(data, last, size, fps, qp, |packet| mux.push_hevc(&packet))
     }
 
-    pub(crate) fn push_serial<const DEPTH: usize>(
+    pub(super) fn push_serial<const DEPTH: usize>(
         &mut self,
         data: Vec<u8>,
         last: bool,
-        size: (usize, usize),
+        size: Size,
         fps: FrameRate,
         qp: u8,
         mut emit: impl FnMut(Vec<u8>) -> io::Result<()>,
     ) -> io::Result<()> {
-        let config = |hint| self.preset.config(size, fps, qp, hint);
+        let config = |hint| lean::config(size, fps, qp, hint);
         let (mut worker, mut pending) = match std::mem::take(&mut self.state) {
             State::Start if !last => {
                 self.state = State::Key(data);
@@ -347,28 +235,21 @@ impl Adaptive {
             }
             State::Start => {
                 // A final unpaired frame has no dependent pictures.
-                let mut encoder = MotionEncoder::new(config(MotionHint::default())?, true)?;
+                let mut encoder = FrameEncoder::new(config(MotionHint::default())?)?;
                 return emit(encoder.encode(&data)?);
             }
             State::Key(key) => {
                 let pixels = size.0 * size.1;
-                let hint =
-                    MotionHint::measure(&key[..pixels], &data[..pixels], size.0, self.preset);
+                let hint = MotionHint::measure(&key[..pixels], &data[..pixels], size.0);
                 // A sink error may drop the worker before any reply is read.
                 // Allow room for every outstanding frame including the next send.
-                let mut worker = Worker::spawn_buffered(
-                    config(hint)?,
-                    true,
-                    MotionEncoder::encode,
-                    DEPTH,
-                    DEPTH + 1,
-                )?;
-                worker.send(&Arc::new(key))?;
+                let mut worker = Worker::spawn(config(hint)?, DEPTH, DEPTH + 1)?;
+                worker.send(key)?;
                 (worker, 1)
             }
             State::Running(worker, pending) => (worker, pending),
         };
-        worker.send(&Arc::new(data))?;
+        worker.send(data)?;
         pending += 1;
         while pending > if last { 0 } else { DEPTH } {
             emit(worker.receive()?)?;
@@ -387,114 +268,11 @@ mod tests {
     use std::io::Cursor;
 
     #[test]
-    fn efficient_refines_motion_and_filtering_without_changing_the_gop() {
-        let fps = FrameRate { num: 25, den: 1 };
-        for discount in [0, 2, 4, 6] {
-            let get = |mode: Adaptive| {
-                mode.preset
-                    .config(
-                        (64, 64),
-                        fps,
-                        28,
-                        MotionHint {
-                            discount,
-                            ..MotionHint::default()
-                        },
-                    )
-                    .unwrap()
-            };
-            let fast = get(Adaptive::default());
-            let fine = get(Adaptive::efficient());
-            assert_eq!(fine.intra_period, 100);
-            assert_eq!(fine.key_qp_offset, Some(discount));
-            assert_eq!(fast.params.get("decision.winner_walk_steps"), Some(1.0));
-            assert_eq!(fine.params.get("decision.winner_walk_steps"), Some(3.0));
-            assert_eq!(fine.params.get("hevc.sao_search_interval"), Some(1.0));
-            assert_eq!(fine.params.get("hevc.sao_stats_row_step"), Some(1.0));
-            assert_eq!(fine.params.get("hevc.coarse_inter_intra"), Some(0.0));
-        }
-    }
-
-    #[test]
-    fn dense_opens_motion_splits_without_changing_key_or_stream_qp() {
-        let fps = FrameRate {
-            num: 30000,
-            den: 1001,
-        };
-        for qp in [0, 28, 51] {
-            for discount in [0, 2, 4, 6] {
-                let get = |mode: Adaptive| {
-                    mode.preset
-                        .config(
-                            (64, 64),
-                            fps,
-                            qp,
-                            MotionHint {
-                                discount,
-                                ..MotionHint::default()
-                            },
-                        )
-                        .unwrap()
-                };
-                let dense = get(Adaptive::dense());
-                let efficient = get(Adaptive::efficient());
-                let threshold = "planner.inter_floor_motion_gate";
-                assert_eq!(dense.params.get(threshold), Some(2.0));
-                assert_eq!(
-                    dense.params.get("planner.inter_floor_sad_ratio"),
-                    Some(0.85)
-                );
-                assert_eq!(dense.params.get("decision.winner_walk_steps"), Some(2.0));
-                assert_eq!(efficient.params.get(threshold).unwrap_or(0.0), 0.0);
-                assert_eq!(dense.intra_period, 120);
-                assert_eq!(dense.key_qp_offset, Some(discount));
-                assert_eq!(dense.quantizer, u32::from(qp));
-            }
-        }
-    }
-
-    #[test]
-    fn archive_uses_veryslow_with_stream_overrides() {
-        let fps = FrameRate { num: 25, den: 1 };
-        let config = Adaptive::archive()
-            .preset
-            .config(
-                (64, 64),
-                fps,
-                28,
-                MotionHint {
-                    discount: 6,
-                    ..MotionHint::default()
-                },
-            )
-            .unwrap();
-        let preset = nanocodec::preset_params(nanocodec::Codec::Hevc, 1, "veryslow").unwrap();
-        for name in [
-            "analysis.predict_trigger",
-            "decision.winner_walk_steps",
-            "quant.trellis_states",
-            "planner.inter_floor_motion_gate",
-            "planner.inter_floor_sad_ratio",
-        ] {
-            assert_eq!(config.params.get(name), preset.get(name), "{name}");
-        }
-        for (name, value) in [
-            ("hevc.scaling_list", 0.0),
-            ("hevc.chroma_qp_offset", 0.0),
-            ("hevc.lambda_scale", 1.24),
-        ] {
-            assert_eq!(config.params.get(name), Some(value));
-        }
-        assert_eq!(config.key_qp_offset, Some(6));
-        assert_eq!(config.intra_period, 100);
-    }
-
-    #[test]
     fn key_budget_tracks_reuse_at_thresholds() {
         let still = [84; 64 * 64];
         for (delta, expected) in [(0, 6), (2, 6), (3, 4), (15, 4), (16, 2)] {
             assert_eq!(
-                MotionHint::measure(&still, &[84 + delta; 64 * 64], 64, Preset::Lean).discount,
+                MotionHint::measure(&still, &[84 + delta; 64 * 64], 64).discount,
                 expected
             );
         }
@@ -502,7 +280,7 @@ mod tests {
 
     #[test]
     fn range_pipeline_buffers_three_frames_and_drains_on_last() {
-        let mut stream = Adaptive::dense();
+        let mut stream = Gops::new(false);
         let mut packets = Vec::new();
         for i in 0..7 {
             stream
@@ -526,7 +304,7 @@ mod tests {
 
     #[test]
     fn first_packet_failure_closes_worker_with_three_outstanding_replies() {
-        let mut stream = Adaptive::dense();
+        let mut stream = Gops::new(false);
         for i in 0..4 {
             let result = stream.push_serial::<3>(
                 vec![80 + i; 64 * 64 * 3 / 2],
@@ -551,7 +329,7 @@ mod tests {
         let mut output = Cursor::new(Vec::new());
         let mut mux =
             Muxer::new_hevc(&mut output, 64, 64, crate::mp4::Rate { num: 1, den: 1 }).unwrap();
-        let mut stream = Adaptive::default();
+        let mut stream = Gops::new(false);
         let samples = [90, 90, 90, 90, 90, 125, 90, 125, 42];
         for (i, y) in samples.into_iter().enumerate() {
             let data = vec![y; 64 * 64 * 3 / 2];
@@ -569,18 +347,11 @@ mod tests {
 
     #[test]
     fn parallel_matches_serial_for_short_gops_and_single_tail() {
-        fn encode(parallel: bool, preset: Preset, count: usize) -> Vec<u8> {
+        fn encode(parallel: bool, count: usize) -> Vec<u8> {
             let mut output = Cursor::new(Vec::new());
             let rate = crate::mp4::Rate { num: 1, den: 1 };
             let mut mux = Muxer::new_hevc(&mut output, 64, 64, rate).unwrap();
-            let mut stream = match (preset, parallel) {
-                (Preset::Lean, _) => Adaptive::lean(parallel),
-                (Preset::Archive, true) => Adaptive::archive_parallel(),
-                (Preset::Archive, false) => Adaptive::archive(),
-                (Preset::Dense, true) => Adaptive::dense_parallel(),
-                (Preset::Dense, false) => Adaptive::dense(),
-                _ => unreachable!(),
-            };
+            let mut stream = Gops::new(parallel);
             for i in 0..count {
                 let value = if i % 5 == 0 { 42 } else { 90 + (i % 3) as u8 };
                 let last = i % 4 == 3 || i + 1 == count;
@@ -600,9 +371,7 @@ mod tests {
             output.into_inner()
         }
         for count in [1, 2, 4, 5, 9, 17] {
-            for preset in [Preset::Dense, Preset::Archive, Preset::Lean] {
-                assert_eq!(encode(true, preset, count), encode(false, preset, count));
-            }
+            assert_eq!(encode(true, count), encode(false, count));
         }
     }
 
@@ -611,28 +380,27 @@ mod tests {
         if std::thread::available_parallelism().map_or(1, usize::from) < 5 {
             return;
         }
-        for mut stream in [Adaptive::dense_parallel(), Adaptive::archive_parallel()] {
-            let mut output = Cursor::new(Vec::new());
-            let rate = crate::mp4::Rate { num: 25, den: 1 };
-            let mut mux = Muxer::new_hevc(&mut output, 64, 64, rate).unwrap();
-            for i in 0..401 {
-                stream
-                    .push(
-                        vec![90; 6144],
-                        i % 100 == 99 || i == 400,
-                        (64, 64),
-                        FrameRate { num: 25, den: 1 },
-                        28,
-                        &mut mux,
-                    )
-                    .unwrap();
-                if i >= 301 {
-                    assert_eq!(stream.parallel.as_ref().unwrap().workers.len(), 4);
-                }
+        let mut stream = Gops::new(true);
+        let mut output = Cursor::new(Vec::new());
+        let rate = crate::mp4::Rate { num: 25, den: 1 };
+        let mut mux = Muxer::new_hevc(&mut output, 64, 64, rate).unwrap();
+        for i in 0..401 {
+            stream
+                .push(
+                    vec![90; 6144],
+                    i % 100 == 99 || i == 400,
+                    (64, 64),
+                    FrameRate { num: 25, den: 1 },
+                    28,
+                    &mut mux,
+                )
+                .unwrap();
+            if i >= 301 {
+                assert_eq!(stream.parallel.as_ref().unwrap().workers.len(), 4);
             }
-            stream.finish(&mut mux).unwrap();
-            mux.finish().unwrap();
         }
+        stream.finish(&mut mux).unwrap();
+        mux.finish().unwrap();
     }
 
     #[test]
@@ -654,7 +422,7 @@ mod tests {
             let mut output = Cursor::new(Vec::new());
             let mut mux =
                 Muxer::new_hevc(&mut output, 64, 64, crate::mp4::Rate { num: 1, den: 1 }).unwrap();
-            let mut stream = Adaptive::dense_parallel();
+            let mut stream = Gops::new(true);
             stream.parallel = Some(Parallel::with_parallelism(workers + 1));
             for i in 0..5 {
                 stream
@@ -690,7 +458,7 @@ mod tests {
         let mut output = Cursor::new(Vec::new());
         let mut mux =
             Muxer::new_hevc(&mut output, 64, 64, crate::mp4::Rate { num: 60, den: 1 }).unwrap();
-        let mut stream = Adaptive::dense_parallel();
+        let mut stream = Gops::new(true);
         let frame_size = 64 * 64 * 3 / 2;
         stream.parallel = Some(Parallel::with_parallelism(5));
         for i in 0..521 {
@@ -754,7 +522,7 @@ mod tests {
             fail: fail.clone(),
         };
         let mut mux = Muxer::new_hevc(sink, 64, 64, crate::mp4::Rate { num: 1, den: 1 }).unwrap();
-        let mut stream = Adaptive::dense_parallel();
+        let mut stream = Gops::new(true);
         stream.parallel = Some(Parallel::with_parallelism(5));
         for i in 0..512 {
             stream

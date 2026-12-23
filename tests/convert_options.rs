@@ -9,7 +9,7 @@ const FRAME: usize = SIDE * SIDE * 3 / 2;
 const FRAMES: usize = 125;
 
 fn setup(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("ff6-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("ff-options-{name}-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // Luma shifts every frame so no two frames match.
     let raw: Vec<u8> = (0..FRAMES)
@@ -58,63 +58,6 @@ fn decoded(path: PathBuf) -> Vec<u8> {
     raw
 }
 
-fn count_ext(dir: &Path, ext: &str) -> usize {
-    fs::read_dir(dir)
-        .unwrap()
-        .filter(|e| {
-            e.as_ref()
-                .unwrap()
-                .path()
-                .extension()
-                .is_some_and(|x| x == ext)
-        })
-        .count()
-}
-
-#[test]
-fn hls_and_dash_package_without_overwrite() {
-    let dir = setup("pkg");
-    for (cmd, manifest, marker) in [
-        ("hls", "index.m3u8", ["#EXT-X-MAP", "#EXT-X-ENDLIST"]),
-        ("dash", "index.mpd", ["<MPD", "SegmentTemplate"]),
-    ] {
-        ok(&dir, &[cmd, "i.mp4", cmd]);
-        let out = dir.join(cmd);
-        let text = fs::read_to_string(out.join(manifest)).unwrap();
-        for m in marker {
-            assert!(text.contains(m), "{cmd} manifest lacks {m}");
-        }
-        assert!(count_ext(&out, "m4s") > 0, "{cmd} wrote no m4s segments");
-
-        if cmd == "hls" {
-            let init = fs::read(out.join("init.mp4")).unwrap();
-            for (name, offset) in [(b"mvhd", 16), (b"tkhd", 20)] {
-                let at = init.windows(4).position(|w| w == name).unwrap() + 4 + offset;
-                assert_eq!(&init[at..at + 4], &[0; 4]);
-            }
-        }
-        let before = fs::read(out.join(manifest)).unwrap();
-        assert!(!run(&dir, &[cmd, "i.mp4", cmd]).status.success());
-        assert_eq!(fs::read(out.join(manifest)).unwrap(), before);
-    }
-    fs::remove_dir_all(dir).unwrap();
-}
-
-#[test]
-fn copy_preserves_decoded_pixels() {
-    let dir = setup("copy");
-    ok(&dir, &["-i", "i.mp4", "-c", "copy", "o.mp4"]);
-    let raw = decoded(dir.join("i.mp4"));
-    assert_eq!(raw.len(), FRAMES * FRAME);
-    assert_eq!(decoded(dir.join("o.mp4")), raw);
-    assert!(
-        !run(&dir, &["-i", "i.mp4", "-c", "copy", "o.mp4"])
-            .status
-            .success()
-    );
-    fs::remove_dir_all(dir).unwrap();
-}
-
 #[test]
 fn convert_parallel_is_byte_identical() {
     let dir = setup("par");
@@ -140,11 +83,60 @@ fn convert_parallel_is_byte_identical() {
 #[test]
 fn convert_rejects_invalid_options() {
     let dir = setup("bad");
-    for bad in [&["qp=52"][..], &["preset=bad"], &["parallel", "parallel"]] {
+    for bad in [
+        &["qp=52"][..],
+        &["preset=bad"],
+        &["parallel", "parallel"],
+        &["bitrate=0"],
+        &["bitrate=100", "qp=20"],
+    ] {
         let mut args = vec!["convert", "i.mp4", "o.mp4"];
         args.extend_from_slice(bad);
         assert!(!run(&dir, &args).status.success(), "{bad:?} accepted");
         assert!(!dir.join("o.mp4").exists(), "{bad:?} left output");
     }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn cabac_selects_the_main_profile() {
+    let dir = setup("cabac");
+    ok(&dir, &["convert", "i.mp4", "o.mp4", "cabac"]);
+    let data = fs::read(dir.join("o.mp4")).unwrap();
+    let at = data.windows(4).position(|w| w == b"avcC").unwrap();
+    assert_eq!(data[at + 5], 77);
+    assert_eq!(decoded(dir.join("o.mp4")).len(), FRAMES * FRAME);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn bitrate_changes_the_size() {
+    const NOISE_SIDE: u32 = 256;
+    let dir = setup("rate");
+    // The small smooth picture already reaches its smallest size, so use noise instead.
+    let mut state = 1u32;
+    let raw: Vec<u8> = (0..NOISE_SIDE * NOISE_SIDE * 3 / 2 * 25)
+        .map(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            96 + (state >> 26) as u8
+        })
+        .collect();
+    ff::encode::encode(
+        &raw[..],
+        fs::File::create_new(dir.join("noise.mp4")).unwrap(),
+        NOISE_SIDE,
+        NOISE_SIDE,
+        25,
+    )
+    .unwrap();
+    let size = |kbps: &str| {
+        let name = format!("{kbps}.mp4");
+        let rate = format!("bitrate={kbps}");
+        ok(&dir, &["convert", "noise.mp4", &name, &rate]);
+        assert_eq!(decoded(dir.join(&name)).len(), raw.len());
+        fs::metadata(dir.join(name)).unwrap().len()
+    };
+    let (low, high) = (size("100"), size("3000"));
+    assert!(low * 2 < high, "{low} {high}");
     fs::remove_dir_all(dir).unwrap();
 }

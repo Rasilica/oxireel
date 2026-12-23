@@ -221,7 +221,7 @@ fn hflip_mirrors_video_pixels() {
     let input = dir.path("input.mp4");
     let output = dir.path("flipped.mp4");
     fixture(&input, true);
-    success(&run("hflip", &input, &output, &[]));
+    success(&run("convert", &input, &output, &["hflip"]));
     let before = rgb_frames(&input);
     let after = rgb_frames(&output);
     let frame_size = 320 * 180 * 3;
@@ -290,7 +290,7 @@ fn atom_before(path: &Path, first: &[u8; 4], second: &[u8; 4]) -> bool {
 }
 
 #[test]
-fn probe_remux_and_transcode() {
+fn probe_remux_and_convert() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
     fixture(&input, true);
@@ -311,24 +311,15 @@ fn probe_remux_and_transcode() {
     assert!(remuxed.contains("\"codec\":\"avc1\",\"width\":320,\"height\":180"));
     assert!(remuxed.contains("\"kind\":\"audio\",\"codec\":\"mp4a\""));
 
-    let remux_ffmpeg = dir.path("remux-ffmpeg.mp4");
-    success(&run("remux-ffmpeg", &input, &remux_ffmpeg, &[]));
-    for stream in ["0:v:0", "0:a:0"] {
-        assert_eq!(
-            packet_hashes(&input, stream),
-            packet_hashes(&remux_ffmpeg, stream)
-        );
-    }
-
-    let transcode = dir.path("transcode.mp4");
-    success(&run("transcode", &input, &transcode, &[]));
+    let transcode = dir.path("convert.mp4");
+    success(&run("convert", &input, &transcode, &[]));
     let transcoded = probe(&transcode);
     assert!(transcoded.contains("\"duration_ms\":2000"));
     assert!(transcoded.contains("\"kind\":\"video\""));
     assert!(transcoded.contains("\"kind\":\"audio\""));
     assert!(transcoded.contains("\"width\":320,\"height\":180"));
     assert_eq!(frames(&transcode).len(), 50 * 320 * 180 * 3);
-    assert_eq!(dir.entries().len(), 4, "staging files remain");
+    assert_eq!(dir.entries().len(), 3, "staging files remain");
 }
 
 #[test]
@@ -337,7 +328,12 @@ fn edit_trims_scales_and_grayscales() {
     let input = dir.path("input.mp4");
     let output = dir.path("edit.mp4");
     fixture(&input, true);
-    success(&run("edit", &input, &output, &["400", "1400", "160", "90"]));
+    success(&run(
+        "edit",
+        &input,
+        &output,
+        &["400", "1400", "160", "90", "bilinear", "gray"],
+    ));
     let json = probe(&output);
     assert!(json.contains("\"width\":160,\"height\":90"), "{json}");
     assert!(json.contains("\"kind\":\"audio\""), "{json}");
@@ -362,10 +358,7 @@ fn video_without_audio_is_supported() {
     let mut expected = vec![input.clone()];
     for (op, extra) in [
         ("remux", &[][..]),
-        ("remux-ffmpeg", &[][..]),
-        ("invert-video", &["25"][..]),
-        ("transcode", &[][..]),
-        ("hflip", &[][..]),
+        ("convert", &[][..]),
         ("edit", &["400", "1400", "160", "90"][..]),
     ] {
         let output = dir.path(&format!("{op}.mp4"));
@@ -416,11 +409,8 @@ fn rejects_existing_destinations_and_corrupt_input() {
     failure(&cli(&[OsStr::new("probe"), bad.as_os_str()]));
     for (op, extra) in [
         ("remux", &[][..]),
-        ("remux-ffmpeg", &[][..]),
-        ("invert-video", &["25"][..]),
-        ("invert-video-gpu", &["25"][..]),
-        ("transcode", &[][..]),
-        ("hflip", &[][..]),
+        ("convert", &[][..]),
+        ("compress", &[][..]),
         ("edit", &["400", "1400", "160", "90"][..]),
     ] {
         failure(&run(op, &input, &output, extra));
@@ -495,96 +485,4 @@ fn native_remux_rejects_invalid_chunk_offset_cleanly() {
     assert_eq!(out.status.code(), Some(1), "{out:?}");
     assert_eq!(dir.entries(), before, "staging files remain");
     assert_eq!(fs::read(input).unwrap(), bytes);
-}
-
-#[test]
-fn invert_video_inverts_rgb_and_preserves_audio_packets() {
-    let dir = Dir::new();
-    let input = dir.path("input.mp4");
-    let output = dir.path("inverted.mp4");
-    fixture(&input, true);
-    success(&run("invert-video", &input, &output, &["25"]));
-    let before = rgb_frames(&input);
-    let after = rgb_frames(&output);
-    let frame_size = 320 * 180 * 3;
-    assert_eq!(before.len(), 50 * frame_size);
-    assert_eq!(after.len(), before.len());
-    for (index, (original, inverted)) in before
-        .chunks_exact(frame_size)
-        .zip(after.chunks_exact(frame_size))
-        .enumerate()
-    {
-        let error: u64 = original
-            .iter()
-            .zip(inverted)
-            .map(|(&a, &b)| u64::from((255 - a).abs_diff(b)))
-            .sum();
-        assert!(
-            error < 20 * frame_size as u64,
-            "frame {index} mean error {}",
-            error as f64 / frame_size as f64
-        );
-    }
-    let audio = packet_hashes(&input, "0:a:0");
-    assert!(!audio.is_empty());
-    assert_eq!(audio, packet_hashes(&output, "0:a:0"));
-    assert_eq!(dir.entries().len(), 2, "staging files remain");
-}
-
-#[test]
-fn invert_video_rejects_invalid_fps_without_output() {
-    let dir = Dir::new();
-    let input = dir.path("input.mp4");
-    let output = dir.path("out.mp4");
-    fixture(&input, true);
-    let before = dir.entries();
-    for op in ["invert-video", "invert-video-gpu"] {
-        for fps in [
-            "",
-            "0",
-            "121",
-            "4294967296",
-            "-1",
-            "+1",
-            "1.0",
-            " 25",
-            "25 ",
-            "١",
-        ] {
-            let out = run(op, &input, &output, &[fps]);
-            failure(&out);
-            assert_eq!(out.status.code(), Some(1), "{op} {fps:?}: {out:?}");
-            assert_eq!(dir.entries(), before, "{op} {fps:?}: staging files remain");
-        }
-    }
-}
-
-#[cfg(target_os = "macos")]
-#[test]
-#[ignore = "requires a working Metal device"]
-fn metal_video_inversion_matches_cpu() {
-    let dir = Dir::new();
-    let input = dir.path("input.mp4");
-    let cpu = dir.path("cpu.mp4");
-    let gpu = dir.path("gpu.mp4");
-    fixture(&input, true);
-    success(&run("invert-video", &input, &cpu, &["25"]));
-    success(&run("invert-video-gpu", &input, &gpu, &["25"]));
-    let (a, b) = (rgb_frames(&cpu), rgb_frames(&gpu));
-    assert_eq!(a.len(), 50 * 320 * 180 * 3);
-    assert_eq!(a.len(), b.len());
-    let error: u64 = a
-        .iter()
-        .zip(&b)
-        .map(|(&x, &y)| u64::from(x.abs_diff(y)))
-        .sum();
-    assert!(
-        error < a.len() as u64 * 2,
-        "mean RGB difference {}",
-        error as f64 / a.len() as f64
-    );
-    let audio = packet_hashes(&input, "0:a:0");
-    assert!(!audio.is_empty());
-    assert_eq!(audio, packet_hashes(&gpu, "0:a:0"));
-    assert_eq!(dir.entries().len(), 3, "staging files remain");
 }

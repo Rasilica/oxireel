@@ -1,7 +1,7 @@
-use std::{fs, io::Cursor, process::Command};
+use std::{fs, process::Command};
 #[test]
-fn native_tools_without_path() {
-    let dir = std::env::temp_dir().join(format!("ff-native4-{}", std::process::id()));
+fn effects_replace_the_first_clip() {
+    let dir = std::env::temp_dir().join(format!("ff-transition-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     for (name, y) in [("a.mp4", 16), ("b.mp4", 235)] {
         let mut f = vec![128; 1536];
@@ -27,19 +27,7 @@ fn native_tools_without_path() {
             "{args:?} {}",
             String::from_utf8_lossy(&o.stderr)
         );
-        o.stdout
     };
-    for op in ["transcode", "hflip", "invert-video", "edit"] {
-        let name = format!("{op}.mp4");
-        let mut args = vec![op, "a.mp4", &name];
-        if op == "edit" {
-            args.extend(["0", "400", "32", "32"])
-        }
-        if op == "invert-video" {
-            args.push("25")
-        }
-        run(&args);
-    }
     for effect in ["fade", "wipeleft", "slideright"] {
         let name = format!("{effect}.mp4");
         run(&["transition", "a.mp4", "b.mp4", &name, "200", effect]);
@@ -54,28 +42,53 @@ fn native_tools_without_path() {
             / 1024;
         assert!((100..150).contains(&avg), "{effect}: {avg}");
     }
-    #[cfg(feature = "webm")]
-    {
-        run(&["webm", "a.mp4", "silent.webm"]);
-        let webm = fs::read(dir.join("silent.webm")).unwrap();
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+#[ignore = "requires ffmpeg with libx264 and AAC"]
+fn sound_overlaps_with_the_pictures() {
+    let dir = std::env::temp_dir().join(format!("ff-transition-av-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let run = |tool: &str, args: &[&str]| {
+        let result = Command::new(tool)
+            .current_dir(&dir)
+            .args(args)
+            .output()
+            .unwrap();
         assert!(
-            webm.windows(8).any(|b| b == 1000f64.to_be_bytes()),
-            "missing duration"
+            result.status.success(),
+            "{args:?} {}",
+            String::from_utf8_lossy(&result.stderr)
         );
-    }
-    let bytes = run(&["stream", "a.mp4"]);
-    let longer = run(&["stream", "fade.mp4"]);
-    assert!(
-        longer.windows(4).filter(|v| *v == b"moof").count() >= 2,
-        "stream needs short fragments"
+    };
+    run(
+        "ffmpeg",
+        &[
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=96x64:rate=25:duration=1",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=d=1",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            "a.mp4",
+        ],
     );
-    let mut flat = Cursor::new(vec![]);
-    ff::mp4::flatten(Cursor::new(bytes), &mut flat).unwrap();
-    assert_eq!(
-        ff::mp4::probe(Cursor::new(flat.into_inner()))
-            .unwrap()
-            .duration_ms,
-        1000
+    let ff = env!("CARGO_BIN_EXE_ff");
+    run(
+        ff,
+        &["transition", "a.mp4", "a.mp4", "o.mp4", "200", "fade"],
     );
+    run(ff, &["decode-audio", "o.mp4", "o.pcm"]);
+    let pcm = fs::metadata(dir.join("o.pcm")).unwrap().len();
+    assert_eq!(pcm, 1800 * 48 * 4);
     fs::remove_dir_all(dir).unwrap();
 }

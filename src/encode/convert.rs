@@ -147,7 +147,7 @@ fn run<R: Read + Seek>(
             let writer = sink.take().ok_or_else(|| Error::other("missing output"))?;
             state = Some((
                 Session::configured(writer, edit.width, edit.height, plan.rate, options)?,
-                Pipeline::new((w, h), (width, height), Some(&edit))?,
+                Pipeline::new((w, h), (width, height), &edit)?,
             ));
         }
         let (session, pipeline) = state

@@ -214,9 +214,9 @@ fn truncated_input_fails_and_removes_the_partial_output() {
     assert_eq!(dir.names(), ["in.mp4"]);
 }
 
-fn native(input: &Path, output: &Path, options: &[&str]) -> Output {
+fn convert(input: &Path, output: &Path, options: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_ff"))
-        .arg("transcode-native")
+        .arg("convert")
         .arg(input)
         .arg(output)
         .args(options)
@@ -236,9 +236,9 @@ fn audio_hashes(input: &Path) -> Vec<u8> {
     out.stdout
 }
 
-fn edit_native(input: &Path, output: &Path, args: &[&str]) -> Output {
+fn edit(input: &Path, output: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_ff"))
-        .arg("edit-native")
+        .arg("edit")
         .arg(input)
         .arg(output)
         .args(args)
@@ -265,7 +265,7 @@ fn pcm(input: &Path) -> Vec<i16> {
 }
 
 #[test]
-fn edit_native_range_flip_scale_and_audio() {
+fn edit_range_flip_scale_and_audio() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
     let output = dir.path("out.mp4");
@@ -284,7 +284,7 @@ fn edit_native_range_flip_scale_and_audio() {
         "libx264",
         input.to_str().unwrap(),
     ]);
-    let result = edit_native(
+    let result = edit(
         &input,
         &output,
         &["400", "1200", "64", "48", "hflip", "gray"],
@@ -324,7 +324,7 @@ fn edit_native_range_flip_scale_and_audio() {
 }
 
 #[test]
-fn edit_native_fractional_rates() {
+fn edit_fractional_rates() {
     for n in [24000, 30000, 60000] {
         let dir = Dir::new();
         let input = dir.path("in.mp4");
@@ -338,7 +338,7 @@ fn edit_native_fractional_rates() {
             "libx264",
             input.to_str().unwrap(),
         ]);
-        let result = native(&input, &output, &[]);
+        let result = convert(&input, &output, &[]);
         assert!(
             result.status.success(),
             "{}",
@@ -356,7 +356,7 @@ fn edit_native_fractional_rates() {
         );
         let cut = dir.path("cut.mp4");
         assert!(
-            edit_native(&input, &cut, &["0", "1000", "64", "48"])
+            edit(&input, &cut, &["0", "1000", "64", "48"])
                 .status
                 .success()
         );
@@ -365,7 +365,7 @@ fn edit_native_fractional_rates() {
 }
 
 #[test]
-fn edit_native_rejects_invalid_ranges_and_options() {
+fn edit_rejects_invalid_ranges_and_options() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
     let output = dir.path("out.mp4");
@@ -378,7 +378,7 @@ fn edit_native_rejects_invalid_ranges_and_options() {
         &["0", "100", "64", "48", "hflip", "hflip"],
         &["0", "100", "64", "48", "unknown"],
     ] {
-        assert_failed(&edit_native(&input, &output, args));
+        assert_failed(&edit(&input, &output, args));
         assert!(!output.exists());
     }
 }
@@ -391,7 +391,7 @@ fn advanced_edit_geometry_and_color() {
     let src = reference(&input);
     for mode in ["bilinear", "bicubic"] {
         let output = dir.path(&format!("{mode}.mp4"));
-        let result = edit_native(
+        let result = edit(
             &input,
             &output,
             &[
@@ -447,13 +447,13 @@ fn advanced_edit_rejects_bad_filters() {
         &["rotate=90", "rotate=180"],
     ] {
         let args = [&["0", "80", "32", "32"][..], filters].concat();
-        assert_failed(&edit_native(&input, &output, &args));
+        assert_failed(&edit(&input, &output, &args));
         assert!(!output.exists());
     }
 }
 
 #[test]
-fn advanced_concat_order_and_explicit_mute() {
+fn concat_keeps_the_order_and_can_drop_the_sound() {
     let dir = Dir::new();
     let a = dir.path("a.mp4");
     let b = dir.path("b.mp4");
@@ -484,19 +484,21 @@ fn advanced_concat_order_and_explicit_mute() {
     ]);
     let run = |opts: &[&str]| {
         Command::new(env!("CARGO_BIN_EXE_ff"))
-            .arg("concat-native")
-            .args(opts)
+            .arg("concat")
             .arg(&out)
             .arg(&a)
             .arg(&b)
             .arg(&a)
+            .args(opts)
             .env("PATH", "")
             .output()
             .unwrap()
     };
-    assert_failed(&run(&[]));
-    assert!(!out.exists());
-    let result = run(&["--mute"]);
+    for bad in [&["mute", "mute"][..], &["mute", "bitrate=128"]] {
+        assert_failed(&run(bad));
+        assert!(!out.exists());
+    }
+    let result = run(&["mute"]);
     assert!(
         result.status.success(),
         "{}",
@@ -508,11 +510,15 @@ fn advanced_concat_order_and_explicit_mute() {
     for (i, f) in frames.chunks_exact(len).enumerate() {
         assert_eq!(f[0] > 128, (10..15).contains(&i));
     }
-    assert_failed(&run(&["--mute"]));
+    assert!(
+        !fs::read(&out).unwrap().windows(4).any(|w| w == b"mp4a"),
+        "sound was kept"
+    );
+    assert_failed(&run(&["mute"]));
 }
 
 #[test]
-fn native_gray_preserves_audio_packets_and_timing() {
+fn convert_gray_preserves_audio_packets_and_timing() {
     let dir = Dir::new();
     let input = dir.path("av.mp4");
     let output = dir.path("gray.mp4");
@@ -537,7 +543,7 @@ fn native_gray_preserves_audio_packets_and_timing() {
         "3",
         input.to_str().unwrap(),
     ]);
-    let result = native(&input, &output, &["gray"]);
+    let result = convert(&input, &output, &["gray"]);
     assert!(
         result.status.success(),
         "{}",
@@ -569,14 +575,14 @@ fn native_gray_preserves_audio_packets_and_timing() {
 }
 
 #[test]
-fn native_color_video_only_and_output_safety() {
+fn convert_color_video_only_and_output_safety() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
     let output = dir.path("out.mp4");
     encode_b_frames(&input);
-    assert_failed(&native(&input, &output, &["unknown"]));
+    assert_failed(&convert(&input, &output, &["unknown"]));
     assert!(!output.exists());
-    let result = native(&input, &output, &[]);
+    let result = convert(&input, &output, &[]);
     assert!(
         result.status.success(),
         "{}",
@@ -586,12 +592,12 @@ fn native_color_video_only_and_output_safety() {
     assert_eq!(frames.len(), 35 * 128 * 96 * 3 / 2);
     assert!(frames[128 * 96..128 * 96 * 3 / 2].iter().any(|&v| v != 128));
     let original = fs::read(&output).unwrap();
-    assert_failed(&native(&input, &output, &["gray"]));
+    assert_failed(&convert(&input, &output, &["gray"]));
     assert_eq!(fs::read(&output).unwrap(), original);
 }
 
 #[test]
-fn native_rejects_mismatched_audio_duration() {
+fn edit_rejects_mismatched_audio_duration() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
     ffmpeg(&[
@@ -609,7 +615,8 @@ fn native_rejects_mismatched_audio_duration() {
         "libx264",
         input.to_str().unwrap(),
     ]);
-    assert_failed(&native(&input, &dir.path("out.mp4"), &[]));
+    let output = dir.path("out.mp4");
+    assert_failed(&edit(&input, &output, &["0", "1000", "64", "48"]));
     assert_eq!(dir.names(), ["in.mp4"]);
 }
 

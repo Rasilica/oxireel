@@ -14,34 +14,9 @@ fn run(dir: &Path, args: &[&str]) -> Vec<u8> {
     out.stdout
 }
 #[test]
-fn cabac_and_batch() {
-    let dir = std::env::temp_dir().join(format!("ff7b-{}", std::process::id()));
-    fs::create_dir(&dir).unwrap();
-    ff::encode::encode(
-        &vec![94; 64 * 64 * 3 / 2 * 25][..],
-        fs::File::create_new(dir.join("a.mp4")).unwrap(),
-        64,
-        64,
-        25,
-    )
-    .unwrap();
-    run(&dir, &["convert", "a.mp4", "b.mp4", "parallel", "cabac"]);
-    let data = fs::read(dir.join("b.mp4")).unwrap();
-    let at = data.windows(4).position(|w| w == b"avcC").unwrap();
-    assert_eq!(data[at + 5], 77);
-    run(&dir, &["batch", "2", "out", "a.mp4", "b.mp4"]);
-    for file in ["out/a.mp4", "out/b.mp4"] {
-        let mut raw = vec![];
-        ff::decode::decode(fs::File::open(dir.join(file)).unwrap(), &mut raw, 0).unwrap();
-        assert_eq!(raw.len(), 64 * 64 * 3 / 2 * 25);
-    }
-    fs::remove_dir_all(dir).unwrap();
-}
-
-#[test]
 #[ignore = "uses ffmpeg for fixtures and reference decoding"]
-fn mkv_webm_import() {
-    let dir = std::env::temp_dir().join(format!("ff7m-{}", std::process::id()));
+fn converts_mkv_and_vp8_webm() {
+    let dir = std::env::temp_dir().join(format!("ff-matroska-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     for (name, codec, audio) in [
         ("in.mkv", "libx264", "aac"),
@@ -101,7 +76,7 @@ fn mkv_webm_import() {
         assert_eq!(reference.stdout.len(), 25 * 96 * 64 * 3 / 2);
         assert!(reference.stdout == fs::read(dir.join(yuv)).unwrap());
         let out = format!("{name}.mp4");
-        run(&dir, &["import", name, &out]);
+        run(&dir, &["convert", name, &out]);
         let pcm = format!("{name}.pcm");
         run(&dir, &["decode-audio", &out, &pcm]);
         assert_eq!(fs::metadata(dir.join(pcm)).unwrap().len(), 48000 * 4);
@@ -121,7 +96,7 @@ fn mkv_webm_import() {
             let swapped = Command::new(env!("CARGO_BIN_EXE_ff"))
                 .current_dir(&dir)
                 .env("PATH", "")
-                .args(["import", "swapped.webm", "wrong.mp4", "mute"])
+                .args(["convert", "swapped.webm", "wrong.mp4", "mute"])
                 .output()
                 .unwrap();
             assert!(
@@ -150,7 +125,7 @@ fn mkv_webm_import() {
                     .success()
             );
             // The second half of the sound now plays after the video.
-            run(&dir, &["import", "gap.webm", "gap.mp4"]);
+            run(&dir, &["convert", "gap.webm", "gap.mp4"]);
             run(&dir, &["decode-audio", "gap.mp4", "gap.pcm"]);
             let pcm = fs::read(dir.join("gap.pcm")).unwrap();
             assert_eq!(pcm.len(), 48000 * 4);
@@ -163,13 +138,123 @@ fn mkv_webm_import() {
                 peak(&pcm[54 * 48 * 40..]) < Some(100),
                 "audio gap collapsed"
             );
-            run(&dir, &["import", "gap.webm", "mute.mp4", "mute"]);
+            run(&dir, &["convert", "gap.webm", "mute.mp4", "mute"]);
         }
         let json = String::from_utf8(run(&dir, &["probe", &out])).unwrap();
         assert!(
             json.contains("mp4a") && json.contains("avc1") && json.contains("1000"),
             "{json}"
         );
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+#[ignore = "uses ffmpeg for fixtures"]
+fn conversion_options_apply_to_mkv() {
+    let dir = std::env::temp_dir().join(format!("ff-matroska-options-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let status = Command::new("ffmpeg")
+        .current_dir(&dir)
+        .args([
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=s=96x64:r=25:d=1",
+            "-c:v",
+            "libx264",
+            "in.mkv",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let size = |name: &str| fs::metadata(dir.join(name)).unwrap().len();
+    run(&dir, &["convert", "in.mkv", "fine.mp4", "qp=10"]);
+    run(&dir, &["convert", "in.mkv", "coarse.mp4", "qp=45", "gray"]);
+    assert!(size("fine.mp4") > 2 * size("coarse.mp4"));
+    run(&dir, &["decode", "coarse.mp4", "gray.yuv", "0"]);
+    let raw = fs::read(dir.join("gray.yuv")).unwrap();
+    assert_eq!(raw.len(), 25 * 96 * 64 * 3 / 2);
+    assert!(raw[96 * 64..96 * 64 * 3 / 2].iter().all(|&c| c == 128));
+
+    let ff = |options: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_ff"))
+            .current_dir(&dir)
+            .env("PATH", "")
+            .args(["convert", "in.mkv", "out.mp4"])
+            .args(options)
+            .output()
+            .unwrap()
+    };
+    for option in ["fps=25", "audio=0", "hflip", "parallel", "qp=52"] {
+        assert!(!ff(&[option]).status.success(), "{option}");
+        assert!(!dir.join("out.mp4").exists(), "{option}");
+    }
+    let cancel = format!("cancel-file={}", dir.join("in.mkv").display());
+    assert!(!ff(&[&cancel]).status.success());
+    assert!(!dir.join("out.mp4").exists());
+    let progress = ff(&["--progress"]);
+    assert!(progress.status.success());
+    let lines = String::from_utf8(progress.stderr).unwrap();
+    assert_eq!(lines.lines().count(), 26);
+    assert!(lines.ends_with("frame=25 total=25\n"));
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[cfg(feature = "webm")]
+#[test]
+#[ignore = "reference FFmpeg"]
+fn converts_vp9_and_av1_webm() {
+    let dir = std::env::temp_dir().join(format!("ff-webm-input-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    for (codec, name) in [("libvpx-vp9", "v.webm"), ("libaom-av1", "a.webm")] {
+        assert!(
+            Command::new("ffmpeg")
+                .current_dir(&dir)
+                .args([
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "testsrc2=size=98x66:rate=25",
+                    "-frames:v",
+                    "12",
+                    "-c:v",
+                    codec,
+                    "-cpu-used",
+                    "6",
+                    name
+                ])
+                .status()
+                .unwrap()
+                .success()
+        );
+        let reference = Command::new("ffmpeg")
+            .current_dir(&dir)
+            .args([
+                "-v", "error", "-i", name, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-",
+            ])
+            .output()
+            .unwrap();
+        assert!(reference.status.success());
+        assert_eq!(reference.stdout.len(), 98 * 66 * 3 / 2 * 12);
+        run(&dir, &["decode", name, "raw", "0"]);
+        assert!(
+            fs::read(dir.join("raw")).unwrap() == reference.stdout,
+            "{codec}"
+        );
+        run(&dir, &["convert", name, "o.mp4"]);
+        run(&dir, &["decode", "o.mp4", "round", "0"]);
+        assert_eq!(
+            fs::metadata(dir.join("round")).unwrap().len(),
+            reference.stdout.len() as u64
+        );
+        for f in ["raw", "round", "o.mp4"] {
+            fs::remove_file(dir.join(f)).unwrap();
+        }
     }
     fs::remove_dir_all(dir).unwrap();
 }

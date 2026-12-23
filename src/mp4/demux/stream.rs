@@ -1,8 +1,7 @@
+//! Sample tables and movie fragments shared by HLS and DASH.
 use super::*;
 
-pub(crate) mod packets;
 pub mod vod;
-const BATCH: usize = 4096;
 const MAX_METADATA: u64 = 64 << 20;
 
 #[derive(Clone, Copy)]
@@ -48,16 +47,11 @@ fn copy_box<R: Read + Seek>(p: &mut Parser<R>, atom: Atom) -> io::Result<Vec<u8>
 fn empty_table(name: &[u8; 4]) -> io::Result<Vec<u8>> {
     boxed(name, if name == b"stsz" { &[0; 12] } else { &[0; 8] })
 }
-fn init_box<R: Read + Seek>(
-    p: &mut Parser<R>,
-    atom: Atom,
-    depth: u8,
-    vod: bool,
-) -> io::Result<Vec<u8>> {
+fn init_box<R: Read + Seek>(p: &mut Parser<R>, atom: Atom, depth: u8) -> io::Result<Vec<u8>> {
     if depth > 3 {
         return Err(invalid("unexpected container depth"));
     }
-    if vod && matches!(&atom.name, b"mvhd" | b"tkhd") {
+    if matches!(&atom.name, b"mvhd" | b"tkhd") {
         let mut bytes = copy_box(p, atom)?;
         let (base, len) = match bytes.get(8) {
             Some(0) => (16, 4),
@@ -82,7 +76,7 @@ fn init_box<R: Read + Seek>(
     if [&b"trak"[..], &b"mdia"[..], &b"minf"[..]].contains(&atom.name.as_slice()) {
         let mut body = Vec::new();
         for child in p.children(atom.start, atom.end)? {
-            body.extend(init_box(p, child, depth + 1, vod)?);
+            body.extend(init_box(p, child, depth + 1)?);
         }
         return boxed(&atom.name, &body);
     }
@@ -188,7 +182,6 @@ fn movie<R: Read + Seek>(
     moov: Atom,
     ids: impl IntoIterator<Item = u32>,
     only: Option<Atom>,
-    vod: bool,
 ) -> io::Result<Vec<u8>> {
     let mut body = Vec::new();
     for child in p.children(moov.start, moov.end)? {
@@ -198,7 +191,7 @@ fn movie<R: Read + Seek>(
         if &child.name == b"trak" && only.is_some_and(|a| a.start != child.start) {
             continue;
         }
-        body.extend(init_box(p, child, 0, vod)?);
+        body.extend(init_box(p, child, 0)?);
     }
     let mut mvex = Vec::new();
     for id in ids {
@@ -254,116 +247,6 @@ fn fragment(id: u32, sequence: u32, time: u64, samples: &[Sample]) -> io::Result
     let pos = header.len() + 8 + trun_offset;
     body[pos..pos + 4].copy_from_slice(&data_offset.to_be_bytes());
     boxed(b"moof", &body)
-}
-
-/// Writes a fragmented AVC/AAC MP4 while retaining source timing, edits and sample bytes.
-pub fn stream(input: impl Read + Seek, output: impl Write) -> io::Result<()> {
-    write_fragments(input, output, false)
-}
-
-/// Flush each fragment at its decode time relative to the first fragment.
-pub fn live(input: impl Read + Seek, output: impl Write) -> io::Result<()> {
-    write_fragments(input, output, true)
-}
-fn write_fragments(input: impl Read + Seek, mut output: impl Write, paced: bool) -> io::Result<()> {
-    let mut p = Parser { input, boxes: 0 };
-    let end = p.input.seek(SeekFrom::End(0))?;
-    let top = p.children(0, end)?;
-    if top.iter().any(|a| &a.name == b"moof") {
-        return Err(invalid("fragmented MP4 unsupported"));
-    }
-    let ftyp = unique(&top, b"ftyp")?;
-    let moov = unique(&top, b"moov")?;
-    if moov.end - moov.start > MAX_METADATA {
-        return Err(invalid("metadata too large"));
-    }
-    let children = p.children(moov.start, moov.end)?;
-    if children.iter().any(|a| &a.name == b"mvex") {
-        return Err(invalid("fragmented MP4 unsupported"));
-    }
-    let atoms: Vec<_> = children
-        .iter()
-        .filter(|a| &a.name == b"trak")
-        .copied()
-        .collect();
-    if atoms.is_empty() || atoms.len() > 64 {
-        return Err(invalid("invalid track count"));
-    }
-    let mut tracks = Vec::new();
-    let mut total = 0usize;
-    for (index, atom) in atoms.into_iter().enumerate() {
-        let track = read_track(&mut p, index as u32, atom)?;
-        if tracks.iter().any(|t: &Track| t.id == track.id) {
-            return Err(invalid("duplicate track id"));
-        }
-        total += track.samples.len();
-        if total > MAX_SAMPLES as usize {
-            return Err(invalid("too many samples"));
-        }
-        tracks.push(track);
-    }
-    let init = movie(&mut p, moov, tracks.iter().map(|t| t.id), None, false)?;
-    output.write_all(&copy_box(&mut p, ftyp)?)?;
-    output.write_all(&init)?;
-    let mut positions = vec![0usize; tracks.len()];
-    let mut times = vec![0u64; tracks.len()];
-    let mut sequence = 1u32;
-    let start_clock = std::time::Instant::now();
-    // Pick the earliest decode clock, then stop at its next whole-second boundary.
-    while let Some((i, track)) = tracks
-        .iter()
-        .enumerate()
-        .filter(|(i, t)| positions[*i] < t.samples.len())
-        .min_by_key(|(i, t)| u128::from(times[*i]) * 1_000_000 / u128::from(t.scale))
-    {
-        if paced {
-            use std::time::Duration;
-            let scale = u64::from(track.scale);
-            let due = Duration::new(
-                times[i] / scale,
-                ((times[i] % scale) * 1_000_000_000 / scale) as u32,
-            );
-            let wait = due.saturating_sub(start_clock.elapsed());
-            if wait > Duration::from_secs(10) {
-                return Err(invalid("live timestamp gap exceeds 10 seconds"));
-            }
-            std::thread::sleep(wait);
-        }
-        let start = positions[i];
-        let mut end = start;
-        let mut ticks = times[i] % u64::from(track.scale);
-        while end < track.samples.len() && end - start < BATCH && ticks < u64::from(track.scale) {
-            ticks += u64::from(track.samples[end].duration);
-            end += 1;
-        }
-        let samples = &track.samples[start..end];
-        let len: u64 = samples.iter().map(|s| u64::from(s.size)).sum();
-        let size = u32::try_from(len + 8).map_err(|_| invalid("fragment payload too large"))?;
-        output.write_all(&fragment(track.id, sequence, times[i], samples)?)?;
-        output.write_all(&size.to_be_bytes())?;
-        output.write_all(b"mdat")?;
-        for sample in samples {
-            p.input.seek(SeekFrom::Start(sample.pos))?;
-            if io::copy(
-                &mut (&mut p.input).take(u64::from(sample.size)),
-                &mut output,
-            )? != u64::from(sample.size)
-            {
-                return Err(invalid("truncated sample"));
-            }
-            times[i] = times[i]
-                .checked_add(u64::from(sample.duration))
-                .ok_or_else(|| invalid("decode time overflow"))?;
-        }
-        if paced {
-            output.flush()?;
-        }
-        positions[i] = end;
-        sequence = sequence
-            .checked_add(1)
-            .ok_or_else(|| invalid("fragment count overflow"))?;
-    }
-    output.flush()
 }
 
 #[cfg(test)]
@@ -429,44 +312,36 @@ mod tests {
         ]
         .concat()
     }
-    #[test]
-    fn retains_samples_timing_and_edit_in_fragmented_output() {
-        let input = fixture();
-        let mut out = Vec::new();
-        stream(Cursor::new(&input), &mut out).unwrap();
-        assert!(out.windows(4).any(|v| v == b"mvex"));
-        let elst = atom(b"elst", &words(&[0, 1, 80, 40, 0x10000]));
-        assert!(out.windows(elst.len()).any(|v| v == elst));
-        let mut flat = Cursor::new(Vec::new());
-        crate::mp4::flatten(Cursor::new(&out), &mut flat).unwrap();
-        let flat = flat.into_inner();
-        for i in 0..2 {
-            let mut before = Vec::new();
-            let mut after = Vec::new();
-            super::super::extract(Cursor::new(&input), &mut before, 0, i).unwrap();
-            super::super::extract(Cursor::new(&flat), &mut after, 0, i).unwrap();
-            assert_eq!(before, after);
-        }
+    fn track(file: &[u8]) -> io::Result<Track> {
         let mut p = Parser {
-            input: Cursor::new(&flat),
+            input: Cursor::new(file),
             boxes: 0,
         };
-        let (_, boxes, _, _) = track_tables(&mut p, 0).unwrap();
-        assert_eq!(timing::presentation(&mut p, &boxes, 2).unwrap(), [40, 0]);
+        let moov = unique(&p.children(0, file.len() as u64)?, b"moov")?;
+        let trak = unique(&p.children(moov.start, moov.end)?, b"trak")?;
+        read_track(&mut p, 0, trak)
+    }
+    #[test]
+    fn retains_sample_sizes_timing_and_keys() {
+        let track = track(&fixture()).unwrap();
+        let samples: Vec<_> = track
+            .samples
+            .iter()
+            .map(|s| (s.size, s.duration, s.cts, s.sync))
+            .collect();
+        assert_eq!(samples, [(2, 40, 40, true), (3, 40, -40, false)]);
+        assert_eq!((track.id, track.scale), (1, 1000));
     }
     #[test]
     fn rejects_invalid_sample_description_mapping() {
         let mut file = fixture();
         let sc = file.windows(4).position(|w| w == b"stsc").unwrap();
         file[sc + 20..sc + 24].copy_from_slice(&2u32.to_be_bytes());
-        assert!(stream(Cursor::new(file), Vec::new()).is_err());
+        assert!(track(&file).is_err());
     }
     #[test]
-    fn rejects_truncated_and_fragmented_input() {
+    fn rejects_truncated_input() {
         let file = fixture();
-        assert!(stream(Cursor::new(&file[..file.len() - 1]), Vec::new()).is_err());
-        let mut out = Vec::new();
-        stream(Cursor::new(file), &mut out).unwrap();
-        assert!(stream(Cursor::new(out), Vec::new()).is_err());
+        assert!(track(&file[..file.len() - 1]).is_err());
     }
 }

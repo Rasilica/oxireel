@@ -8,32 +8,36 @@ Rust로 만든 로컬 미디어 처리 CLI이자 라이브러리입니다. FFmpe
 
 | 작업 | 명령 |
 |---|---|
-| 휴대폰·카메라 영상을 표준 H.264/AAC MP4로 변환 | `ff convert in.mov out.mp4` |
-| MKV·WebM을 MP4로 변환 | `ff import in.mkv out.mp4` |
-| 1초부터 5초까지 자르고 크기 바꾸기 | `ff edit-native in.mp4 out.mp4 1000 5000 1280 720` |
-| 영상 이어 붙이기 | `ff concat-av out.mp4 a.mp4 b.mp4` |
+| 휴대폰·카메라 영상, MKV, WebM을 표준 H.264/AAC MP4로 변환 | `ff convert in.mov out.mp4` |
+| 1초부터 5초까지 자르고 크기 바꾸기 | `ff edit in.mp4 out.mp4 1000 5000 1280 720` |
+| 영상 이어 붙이기 | `ff concat out.mp4 a.mp4 b.mp4` |
 | 자막을 화면에 넣기 | `ff subtitle in.mp4 sub.srt font.ttf out.mp4 32` |
+| 로고 넣기, 화면 전환, 음량 조절 | `ff overlay`, `ff transition`, `ff audio-edit` |
+| HEVC로 파일 크기 줄이기 | `ff compress in.mp4 out.mp4` |
+| AV1·Opus WebM으로 내보내기 | `ff webm in.mp4 out.webm` |
 | 썸네일 만들기 | `ff thumbnail in.mp4 out.jpg 1500` |
 | HLS·DASH로 나누기 | `ff hls in.mp4 new-dir` |
 
-원본은 `convert`나 `import`로 먼저 정리하는 것이 좋습니다. 나머지 명령은 정리된 MP4를 받는다고 가정하고 입력을 엄격하게 검사합니다. 기존 출력 파일은 덮어쓰지 않습니다.
+원본은 `convert`로 먼저 정리하는 것이 좋습니다. 나머지 명령은 정리된 MP4를 받는다고 가정하고 입력을 엄격하게 검사합니다. 기존 출력 파일은 덮어쓰지 않습니다.
 
-위 명령은 FFmpeg 없이 동작합니다. 이름이 `-ffmpeg`로 끝나는 명령만 `PATH`의 FFmpeg를 사용합니다. 전체 명령과 제한은 [사용 안내](docs/usage.ko.md)에 있습니다.
+모든 명령은 FFmpeg 없이 동작합니다. 전체 명령과 제한은 [사용 안내](docs/usage.ko.md)에 있습니다.
 
 ## 빌드
 
-Rust(1.100.1에서 확인), C 컴파일러, CMake가 필요합니다. macOS에서는 Xcode 명령줄 도구도 필요합니다.
+Rust(1.100.1에서 확인), C 컴파일러, CMake가 필요합니다.
 
 ```sh
 cargo build --release --locked
 ./target/release/ff --version
 ```
 
+`--no-default-features`로 빌드하면 Rust만 있어도 됩니다. 이때 AV1, VP9, Opus와 `webm` 명령은 사용할 수 없습니다.
+
 ## 테스트
 
 ```sh
 cargo test --release --locked
-cargo test --release --locked -- --include-ignored   # FFmpeg와 Metal 필요
+cargo test --release --locked -- --include-ignored   # FFmpeg 필요
 ```
 
 모든 테스트는 Apple Silicon macOS에서 실행했습니다. Windows와 Linux에서는 최근 변경을 확인하지 않았습니다.

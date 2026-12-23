@@ -1,5 +1,5 @@
 //! Parallel decoding from AVC IDRs into closed HEVC GOP ranges.
-use super::{Mode, motion::Adaptive};
+use super::{Size, gops::Gops};
 use crate::mp4::demux::{AvcIndex, avc_index};
 use nanocodec::FrameRate;
 use std::{
@@ -138,7 +138,6 @@ pub(super) fn prepare(
     }))
 }
 
-type Size = (usize, usize);
 type Packets = (Size, Vec<Vec<u8>>);
 
 // The caller owns both streams, including readers/writers that aren't Send.
@@ -192,16 +191,11 @@ impl Job {
         &self,
         span: &Span,
         fps: FrameRate,
-        mode: Mode,
+        qp: u8,
         tx: mpsc::SyncSender<Packets>,
         events: &mpsc::Sender<Event>,
     ) -> io::Result<()> {
-        let (mut encoder, qp) = match mode {
-            Mode::HevcArchive(q) => (Adaptive::archive(), q),
-            Mode::HevcLean(q) => (Adaptive::lean(false), q),
-            Mode::HevcDenseParallel(q) => (Adaptive::dense(), q),
-            _ => return Err(io::Error::other("unexpected range mode")),
-        };
+        let mut encoder = Gops::new(false);
         let mut packets = Vec::new();
         let mut bytes = 0;
         let send = |size, packets| {
@@ -232,7 +226,7 @@ impl Job {
         input: &mut (impl Read + Seek),
         spans: &[Span],
         fps: FrameRate,
-        mode: Mode,
+        qp: u8,
         emit: &mut impl FnMut(Size, &[u8]) -> io::Result<()>,
     ) -> io::Result<()> {
         thread::scope(|scope| {
@@ -243,7 +237,7 @@ impl Job {
                 let events = events.clone();
                 thread::Builder::new().spawn_scoped(scope, move || {
                     let result =
-                        std::panic::catch_unwind(|| self.encode(span, fps, mode, tx, &events))
+                        std::panic::catch_unwind(|| self.encode(span, fps, qp, tx, &events))
                             .unwrap_or_else(|_| Err(io::Error::other("range worker panicked")));
                     // The caller may already have left on a read or write error.
                     let _ = events.send(Event::Done(lane, result));
@@ -295,11 +289,11 @@ impl Job {
         &self,
         input: &mut (impl Read + Seek),
         fps: FrameRate,
-        mode: Mode,
+        qp: u8,
         mut emit: impl FnMut(Size, &[u8]) -> io::Result<()>,
     ) -> io::Result<()> {
         for spans in self.spans.chunks(self.lanes) {
-            self.window(input, spans, fps, mode, &mut emit)?;
+            self.window(input, spans, fps, qp, &mut emit)?;
         }
         Ok(())
     }
@@ -429,18 +423,30 @@ mod tests {
             lanes: 2,
         };
         let fps = FrameRate { num: 1, den: 1 };
-        let mode = Mode::HevcDenseParallel(28);
-        let mut count = 0;
-        job.run(&mut source, fps, mode, |size, data| {
+        let qp = 28;
+        let mut parallel = Vec::new();
+        job.run(&mut source, fps, qp, |size, data| {
             assert_eq!(size, (64, 64));
-            assert!(!data.is_empty());
-            count += 1;
+            parallel.push(data.to_vec());
             Ok(())
         })
         .unwrap();
-        assert_eq!(count, 41);
+        let mut serial = Vec::new();
+        let mut gops = Gops::new(false);
+        let mut seen = 0;
+        crate::decode::decode_owned(&mut source, 0, |w, h, data| {
+            seen += 1;
+            let last = seen == 41 || seen % 4 == 0;
+            gops.push_serial::<1>(data, last, (w, h), fps, qp, |packet| {
+                serial.push(packet);
+                Ok(())
+            })
+        })
+        .unwrap();
+        assert_eq!(parallel.len(), 41);
+        assert!(parallel == serial, "ranges changed the video");
         let err = job
-            .run(&mut source, fps, mode, |_, _| {
+            .run(&mut source, fps, qp, |_, _| {
                 Err(io::Error::other("sink failed"))
             })
             .unwrap_err();
@@ -451,9 +457,9 @@ mod tests {
         let end =
             mdat - 4 + u64::from_be_bytes(bytes[mdat + 4..mdat + 12].try_into().unwrap()) as usize;
         bytes[end - 3..end].copy_from_slice(&[0, 0, 1]);
-        assert!(job.run(&mut source, fps, mode, |_, _| Ok(())).is_err());
+        assert!(job.run(&mut source, fps, qp, |_, _| Ok(())).is_err());
         source.get_mut().clear();
-        assert!(job.run(&mut source, fps, mode, |_, _| Ok(())).is_err());
+        assert!(job.run(&mut source, fps, qp, |_, _| Ok(())).is_err());
     }
 
     #[test]

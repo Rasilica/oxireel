@@ -11,50 +11,22 @@ const FRAMES: usize = 26;
 
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
-fn dense_parallel_matches_dense_for_unaligned_idrs_bframes_and_aac() {
-    let dir = std::env::temp_dir().join(format!("ff-ranges-{}", std::process::id()));
+fn keeps_frames_and_audio_for_unaligned_idrs_and_bframes() {
+    let dir = std::env::temp_dir().join(format!("ff-compress-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let ffmpeg = |args: &[&str]| run_ffmpeg(&dir, args);
     moving_box(&dir, "in.mp4", 80);
     let audio = |name: &str| ffmpeg(&["-i", name, "-map", "0:a", "-c", "copy", "-f", "adts", "-"]);
     let source = audio("in.mp4");
     assert!(!source.is_empty());
-    let path = dir.join("out.mp4");
-    let mut dense = Vec::new();
-    for mode in ["dense", "dense-parallel", "archive", "lean"] {
-        let bytes = run_ff(&dir, "in.mp4", "out.mp4", mode);
-        if mode == "dense" {
-            dense = bytes.clone();
-        } else if mode == "dense-parallel" {
-            assert!(bytes == dense, "dense-parallel changed the MP4");
-        }
-        // Keys at samples 1, 9, 17 and 25: 8-frame GOPs over 26 frames.
-        let stss = bytes.windows(4).rposition(|w| w == b"stss").unwrap();
-        assert_eq!(
-            &bytes[stss + 8..stss + 28],
-            &[0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 17, 0, 0, 0, 25],
-            "{mode}: stss"
-        );
-        let video = ffmpeg(&[
-            "-i",
-            "out.mp4",
-            "-an",
-            "-fps_mode",
-            "passthrough",
-            "-pix_fmt",
-            "yuv420p",
-            "-f",
-            "rawvideo",
-            "-",
-        ]);
-        assert_eq!(
-            video.len(),
-            FRAMES * WIDTH * HEIGHT * 3 / 2,
-            "{mode}: frames"
-        );
-        assert!(audio("out.mp4") == source, "{mode}: audio payload");
-        fs::remove_file(&path).unwrap();
-    }
+    let bytes = compress(&dir, "in.mp4", "out.mp4");
+    // Keys at samples 1, 9, 17 and 25: 8-frame GOPs over 26 frames.
+    assert_eq!(keys(&bytes), [1, 9, 17, 25]);
+    assert_eq!(
+        decoded(&dir, "out.mp4").len(),
+        FRAMES * WIDTH * HEIGHT * 3 / 2
+    );
+    assert!(audio("out.mp4") == source, "audio payload");
     fs::remove_dir_all(dir).unwrap();
 }
 
@@ -126,16 +98,46 @@ fn run_ffmpeg(dir: &Path, args: &[&str]) -> Vec<u8> {
     run_tool(dir, "ffmpeg", &all)
 }
 
-fn run_ff(dir: &Path, input: &str, output: &str, mode: &str) -> Vec<u8> {
+/// One-based sample numbers of the key frames.
+fn keys(mp4: &[u8]) -> Vec<u32> {
+    let stss = mp4.windows(4).rposition(|w| w == b"stss").unwrap();
+    let words = mp4[stss + 8..].as_chunks::<4>().0;
+    let count = u32::from_be_bytes(words[0]) as usize;
+    words[1..=count]
+        .iter()
+        .map(|w| u32::from_be_bytes(*w))
+        .collect()
+}
+
+/// Every frame as raw yuv420p.
+fn decoded(dir: &Path, name: &str) -> Vec<u8> {
+    run_ffmpeg(
+        dir,
+        &[
+            "-i",
+            name,
+            "-an",
+            "-fps_mode",
+            "passthrough",
+            "-pix_fmt",
+            "yuv420p",
+            "-f",
+            "rawvideo",
+            "-",
+        ],
+    )
+}
+
+fn compress(dir: &Path, input: &str, output: &str) -> Vec<u8> {
     let result = Command::new(env!("CARGO_BIN_EXE_ff"))
         .env("PATH", "")
         .current_dir(dir)
-        .args(["hevc-mp4", input, output, "28", mode])
+        .args(["compress", input, output])
         .output()
         .unwrap();
     assert!(
         result.status.success(),
-        "{mode} {input}: {}",
+        "{input}: {}",
         String::from_utf8_lossy(&result.stderr)
     );
     fs::read(dir.join(output)).unwrap()
@@ -143,8 +145,8 @@ fn run_ff(dir: &Path, input: &str, output: &str, mode: &str) -> Vec<u8> {
 
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
-fn dense_parallel_ignores_a_sparse_trailing_free_atom_over_one_gib() {
-    let dir = std::env::temp_dir().join(format!("ff-ranges-padded-{}", std::process::id()));
+fn ignores_a_sparse_trailing_free_atom_over_one_gib() {
+    let dir = std::env::temp_dir().join(format!("ff-compress-padded-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // 49 frames at 1 fps with closed IDRs every 4 frames, B-frames and AAC.
     run_ffmpeg(
@@ -211,36 +213,12 @@ fn dense_parallel_ignores_a_sparse_trailing_free_atom_over_one_gib() {
         original_len + FREE_ATOM_SIZE
     );
 
-    let reference = run_ff(&dir, "in.mp4", "dense.mp4", "dense");
-    let output = run_ff(&dir, "padded.mp4", "padded-out.mp4", "dense-parallel");
-    assert!(
-        output == reference,
-        "padding changed the dense-parallel MP4"
-    );
-
-    let stss = output.windows(4).rposition(|w| w == b"stss").unwrap();
-    let keys = u32::from_be_bytes(output[stss + 8..stss + 12].try_into().unwrap());
-    assert_eq!(keys as usize, PADDED_FRAMES.div_ceil(4));
-    let video = run_ffmpeg(
-        &dir,
-        &[
-            "-i",
-            "padded-out.mp4",
-            "-an",
-            "-fps_mode",
-            "passthrough",
-            "-pix_fmt",
-            "yuv420p",
-            "-f",
-            "rawvideo",
-            "-",
-        ],
-    );
-    assert_eq!(
-        video.len(),
-        PADDED_FRAMES * WIDTH * HEIGHT * 3 / 2,
-        "frames"
-    );
+    let reference = compress(&dir, "in.mp4", "out.mp4");
+    let output = compress(&dir, "padded.mp4", "padded-out.mp4");
+    assert!(output == reference, "padding changed the MP4");
+    assert_eq!(keys(&output).len(), PADDED_FRAMES.div_ceil(4));
+    let frame = WIDTH * HEIGHT * 3 / 2;
+    assert_eq!(decoded(&dir, "padded-out.mp4").len(), PADDED_FRAMES * frame);
     assert!(audio("padded-out.mp4") == source_audio, "audio payload");
     fs::remove_dir_all(dir).unwrap();
 }
@@ -251,8 +229,8 @@ const CADENCE_FRAMES: usize = 9 * IDR_GROUP + 3;
 
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
-fn dense_parallel_matches_dense_for_nine_idr_groups_and_a_short_tail() {
-    let dir = std::env::temp_dir().join(format!("ff-ranges-cadence-{}", std::process::id()));
+fn keeps_frames_and_audio_for_nine_idr_groups_and_a_short_tail() {
+    let dir = std::env::temp_dir().join(format!("ff-compress-cadence-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // 111 frames at 1 fps: closed 12-frame IDR groups with B-frames, plus AAC.
     let input = [
@@ -299,20 +277,14 @@ fn dense_parallel_matches_dense_for_nine_idr_groups_and_a_short_tail() {
     let source_audio = audio("in.mp4");
     assert!(!source_audio.is_empty());
 
-    let dense = run_ff(&dir, "in.mp4", "dense.mp4", "dense");
-    let parallel = run_ff(&dir, "in.mp4", "parallel.mp4", "dense-parallel");
-    assert!(dense == parallel, "dense-parallel changed the MP4");
-
-    let stss = parallel.windows(4).rposition(|w| w == b"stss").unwrap();
-    let keys = u32::from_be_bytes(parallel[stss + 8..stss + 12].try_into().unwrap());
-    assert_eq!(keys as usize, CADENCE_FRAMES.div_ceil(OUTPUT_GOP));
-    assert_eq!(keys, 28);
+    let bytes = compress(&dir, "in.mp4", "out.mp4");
+    assert_eq!(keys(&bytes).len(), CADENCE_FRAMES.div_ceil(OUTPUT_GOP));
     // Decode to a null sink; the progress report carries the frame count.
     let progress = run_ffmpeg(
         &dir,
         &[
             "-i",
-            "parallel.mp4",
+            "out.mp4",
             "-an",
             "-fps_mode",
             "passthrough",
@@ -329,28 +301,23 @@ fn dense_parallel_matches_dense_for_nine_idr_groups_and_a_short_tail() {
         .next_back()
         .expect("progress reported no frame count");
     assert_eq!(decoded, CADENCE_FRAMES, "frames");
-    assert!(audio("parallel.mp4") == source_audio, "audio payload");
+    assert!(audio("out.mp4") == source_audio, "audio payload");
     fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]
 #[ignore = "requires FFmpeg with libx264 and AAC"]
-fn lean_is_deterministic_across_gops_for_different_motion() {
-    let dir = std::env::temp_dir().join(format!("ff-ranges-lean-{}", std::process::id()));
+fn output_is_deterministic_across_gops_for_different_motion() {
+    let dir = std::env::temp_dir().join(format!("ff-compress-twice-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     // 26 frames at 2 fps span four 4 s GOPs; only the box speed differs.
     let mut outputs = Vec::new();
     for (name, speed) in [("slow.mp4", 20), ("fast.mp4", 80)] {
         moving_box(&dir, name, speed);
-        let first = run_ff(&dir, name, &format!("first-{name}"), "lean");
-        let second = run_ff(&dir, name, &format!("second-{name}"), "lean");
-        assert!(first == second, "{name}: repeated lean MP4 differs");
-        let stss = first.windows(4).rposition(|w| w == b"stss").unwrap();
-        assert_eq!(
-            &first[stss + 8..stss + 28],
-            &[0, 0, 0, 4, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 17, 0, 0, 0, 25],
-            "{name}: stss"
-        );
+        let first = compress(&dir, name, &format!("first-{name}"));
+        let second = compress(&dir, name, &format!("second-{name}"));
+        assert!(first == second, "{name}: repeated MP4 differs");
+        assert_eq!(keys(&first), [1, 9, 17, 25], "{name}");
         outputs.push(first);
     }
     assert!(outputs[0] != outputs[1], "motion did not change the MP4");
@@ -398,18 +365,18 @@ fn phase_frame(index: usize) -> Vec<u8> {
 
 #[test]
 #[ignore = "requires FFmpeg with libx264"]
-fn lean_keeps_every_frame_in_order_across_content_changes_and_an_unpaired_last_key() {
-    let dir = std::env::temp_dir().join(format!("ff-ranges-phases-{}", std::process::id()));
+fn keeps_every_frame_in_order_across_content_changes_and_an_unpaired_last_key() {
+    let dir = std::env::temp_dir().join(format!("ff-compress-phases-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let raw: Vec<u8> = (0..PHASE_FRAMES).flat_map(phase_frame).collect();
     fs::write(dir.join("in.yuv"), raw).unwrap();
     for (width, height) in [(PHASE_W, PHASE_H), (1280, 736)] {
-        check_lean_phases(&dir, width, height);
+        check_phases(&dir, width, height);
     }
     fs::remove_dir_all(dir).unwrap();
 }
 
-fn check_lean_phases(dir: &Path, width: usize, height: usize) {
+fn check_phases(dir: &Path, width: usize, height: usize) {
     let input = format!("in-{width}.mp4");
     let output = format!("out-{width}.mp4");
     run_ffmpeg(
@@ -444,40 +411,19 @@ fn check_lean_phases(dir: &Path, width: usize, height: usize) {
             &input,
         ],
     );
-    let bytes = run_ff(dir, &input, &output, "lean");
-    check_lean_samples(dir, &output, &bytes, width, height);
+    let bytes = compress(dir, &input, &output);
+    check_samples(dir, &output, &bytes, width, height);
 }
 
-fn check_lean_samples(dir: &Path, output: &str, bytes: &[u8], width: usize, height: usize) {
-    let stss = bytes.windows(4).rposition(|w| w == b"stss").unwrap();
-    assert_eq!(
-        &bytes[stss + 8..stss + 32],
-        &[
-            0, 0, 0, 5, 0, 0, 0, 1, 0, 0, 0, 9, 0, 0, 0, 17, 0, 0, 0, 25, 0, 0, 0, 33
-        ],
-        "stss"
-    );
+fn check_samples(dir: &Path, output: &str, bytes: &[u8], width: usize, height: usize) {
+    assert_eq!(keys(bytes), [1, 9, 17, 25, 33]);
     assert_eq!(
         bytes.windows(4).filter(|w| *w == b"hvcC").count(),
         1,
         "hvcC"
     );
 
-    let decoded = run_ffmpeg(
-        dir,
-        &[
-            "-i",
-            output,
-            "-an",
-            "-fps_mode",
-            "passthrough",
-            "-pix_fmt",
-            "yuv420p",
-            "-f",
-            "rawvideo",
-            "-",
-        ],
-    );
+    let decoded = decoded(dir, output);
     let frame_len = width * height * 3 / 2;
     assert_eq!(decoded.len(), PHASE_FRAMES * frame_len, "frames");
     for (index, frame) in decoded.chunks(frame_len).enumerate() {
@@ -493,4 +439,76 @@ fn check_lean_samples(dir: &Path, output: &str, bytes: &[u8], width: usize, heig
             "{width}x{height} frame {index}: marker {mean}, expected {expected}"
         );
     }
+}
+
+#[test]
+#[ignore = "requires FFmpeg with libx264 and AAC"]
+fn quality_range_keys_and_ntsc_audio() {
+    let dir = std::env::temp_dir().join(format!("ff-compress-qp-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let audio = |name: &str| {
+        run_ffmpeg(
+            &dir,
+            &["-i", name, "-map", "0:a", "-c", "copy", "-f", "adts", "-"],
+        )
+    };
+    let source = |name: &str, video: &str, seconds: &str| {
+        let sound = format!("sine=r=48000:d={seconds}");
+        run_ffmpeg(
+            &dir,
+            &[
+                "-f", "lavfi", "-i", video, "-f", "lavfi", "-i", &sound, "-c:v", "libx264", "-c:a",
+                "aac", name,
+            ],
+        );
+    };
+    source(
+        "in.mp4",
+        "testsrc2=size=160x96:rate=25:duration=4.04",
+        "4.04",
+    );
+    let run = |options: &[&str], output: &str| {
+        Command::new(env!("CARGO_BIN_EXE_ff"))
+            .env("PATH", "")
+            .current_dir(&dir)
+            .args(["compress", "in.mp4", output])
+            .args(options)
+            .output()
+            .unwrap()
+    };
+    for bad in [
+        &["qp=52"][..],
+        &["qp=+1"],
+        &["qp="],
+        &["28"],
+        &["qp=28", "qp=28"],
+    ] {
+        assert!(!run(bad, "bad.mp4").status.success(), "{bad:?}");
+        assert!(!dir.join("bad.mp4").exists());
+    }
+    let mut sizes = Vec::new();
+    for qp in ["qp=0", "qp=28", "qp=51"] {
+        let name = format!("{qp}.mp4");
+        assert!(run(&[qp], &name).status.success());
+        let bytes = fs::read(dir.join(&name)).unwrap();
+        assert!(bytes.windows(4).any(|w| w == b"hvc1"));
+        assert_eq!(keys(&bytes), [1, 101]);
+        assert_eq!(decoded(&dir, &name).len(), 101 * 160 * 96 * 3 / 2);
+        assert!(audio(&name) == audio("in.mp4"));
+        sizes.push(bytes.len());
+    }
+    assert!(sizes.is_sorted_by(|a, b| a > b), "{sizes:?}");
+    assert!(
+        compress(&dir, "in.mp4", "default.mp4") == fs::read(dir.join("qp=28.mp4")).unwrap(),
+        "default quality"
+    );
+    // 60 NTSC frames last 2.002 seconds. AAC ends 2 ms earlier.
+    source(
+        "ntsc.mp4",
+        "testsrc2=size=96x64:rate=30000/1001:duration=2",
+        "2",
+    );
+    compress(&dir, "ntsc.mp4", "ntsc-out.mp4");
+    assert!(audio("ntsc-out.mp4") == audio("ntsc.mp4"));
+    fs::remove_dir_all(dir).unwrap();
 }

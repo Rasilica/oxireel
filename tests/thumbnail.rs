@@ -193,7 +193,7 @@ fn decoding_starts_at_the_nearest_keyframe() {
         .collect();
     fs::write(fixture.0.join("gops.yuv"), frames).unwrap();
     fixture.ok(&["encode", "gops.yuv", "avc.mp4", "64", "64", "4"]);
-    fixture.ok(&["hevc-mp4", "avc.mp4", "hevc.mp4", "28"]);
+    fixture.ok(&["compress", "avc.mp4", "hevc.mp4"]);
     for codec in ["avc", "hevc"] {
         let [input, broken] = ["", "-broken"].map(|s| format!("{codec}{s}.mp4"));
         let [intact, early, late] = ["intact", "early", "late"].map(|s| format!("{codec}-{s}.png"));
