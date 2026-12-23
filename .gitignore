@@ -19,3 +19,9 @@ __pycache__/
 *.webm
 *.yuv
 *.pcm
+
+# Secrets, in case any are ever added
+.env
+.env.*
+*.pem
+*.key
