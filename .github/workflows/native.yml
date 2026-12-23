@@ -16,4 +16,4 @@ jobs:
       - run: rustup update stable
       - run: cargo +stable test --locked -p nanocodec-encoder --lib boundary_tests
       - run: cargo +stable build --release --locked
-      - run: cargo +stable test --release --locked --lib --bins --test convert --test convert_options --test studio --test thumbnail --test transition --test pipeline --test matroska --test vod --test hevc_decode --test webm
+      - run: cargo +stable test --release --locked

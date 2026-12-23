@@ -153,20 +153,24 @@ fn assert_matches_ffmpeg(encode: fn(&Path)) {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn b_frame_multi_gop_matches_ffmpeg_byte_for_byte() {
     assert_matches_ffmpeg(encode_b_frames);
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn multiple_slices_match_ffmpeg() {
     assert_matches_ffmpeg(|p| encode(p, "12", &["-x264-params", "slices=3", "-threads", "1"]));
 }
 #[test]
+#[ignore = "requires FFmpeg"]
 fn baseline_without_b_frames_matches_ffmpeg_byte_for_byte() {
     assert_matches_ffmpeg(encode_baseline);
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn rejects_a_track_that_does_not_exist_without_creating_output() {
     let dir = Dir::new();
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
@@ -178,6 +182,7 @@ fn rejects_a_track_that_does_not_exist_without_creating_output() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn rejects_non_decimal_track_as_usage() {
     let dir = Dir::new();
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
@@ -194,6 +199,7 @@ fn rejects_non_decimal_track_as_usage() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn never_overwrites_an_existing_output() {
     let dir = Dir::new();
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
@@ -204,6 +210,7 @@ fn never_overwrites_an_existing_output() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn truncated_input_fails_and_removes_the_partial_output() {
     let dir = Dir::new();
     let (input, output) = (dir.path("in.mp4"), dir.path("out.yuv"));
@@ -265,6 +272,7 @@ fn pcm(input: &Path) -> Vec<i16> {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn edit_range_flip_scale_and_audio() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
@@ -324,6 +332,7 @@ fn edit_range_flip_scale_and_audio() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn edit_fractional_rates() {
     for n in [24000, 30000, 60000] {
         let dir = Dir::new();
@@ -365,6 +374,7 @@ fn edit_fractional_rates() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn edit_rejects_invalid_ranges_and_options() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
@@ -384,6 +394,7 @@ fn edit_rejects_invalid_ranges_and_options() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn advanced_edit_geometry_and_color() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
@@ -429,6 +440,7 @@ fn advanced_edit_geometry_and_color() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn advanced_edit_rejects_bad_filters() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
@@ -453,6 +465,7 @@ fn advanced_edit_rejects_bad_filters() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn concat_keeps_the_order_and_can_drop_the_sound() {
     let dir = Dir::new();
     let a = dir.path("a.mp4");
@@ -518,6 +531,7 @@ fn concat_keeps_the_order_and_can_drop_the_sound() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn convert_gray_preserves_audio_packets_and_timing() {
     let dir = Dir::new();
     let input = dir.path("av.mp4");
@@ -575,6 +589,7 @@ fn convert_gray_preserves_audio_packets_and_timing() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn convert_color_video_only_and_output_safety() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");
@@ -597,6 +612,7 @@ fn convert_color_video_only_and_output_safety() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn edit_rejects_mismatched_audio_duration() {
     let dir = Dir::new();
     let input = dir.path("in.mp4");

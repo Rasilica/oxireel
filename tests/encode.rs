@@ -197,6 +197,7 @@ fn setup() -> (Dir, PathBuf, PathBuf, Vec<u8>) {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn encodes_probeable_mp4_that_decodes_like_ffmpeg_with_quality() {
     let (dir, input, output, data) = setup();
     let out = encode_default(&input, &output);
@@ -231,6 +232,7 @@ fn encodes_probeable_mp4_that_decodes_like_ffmpeg_with_quality() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn accepts_boundary_dimensions_and_fps() {
     for (fps, frames) in [("1", 2), ("120", 3)] {
         let dir = Dir::new();

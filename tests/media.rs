@@ -181,6 +181,7 @@ fn raw_hash(path: &Path) -> String {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn extract_samples_match_packet_hashes_and_fail_cleanly() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
@@ -216,6 +217,7 @@ fn extract_samples_match_packet_hashes_and_fail_cleanly() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn hflip_mirrors_video_pixels() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
@@ -290,6 +292,7 @@ fn atom_before(path: &Path, first: &[u8; 4], second: &[u8; 4]) -> bool {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn probe_remux_and_convert() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
@@ -323,6 +326,7 @@ fn probe_remux_and_convert() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn edit_trims_scales_and_grayscales() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
@@ -350,6 +354,7 @@ fn edit_trims_scales_and_grayscales() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn video_without_audio_is_supported() {
     let dir = Dir::new();
     let input = dir.path("silent.mp4");
@@ -374,6 +379,7 @@ fn video_without_audio_is_supported() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn rejects_invalid_edits_without_leaving_files() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
@@ -395,6 +401,7 @@ fn rejects_invalid_edits_without_leaving_files() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn rejects_existing_destinations_and_corrupt_input() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
@@ -423,6 +430,7 @@ fn rejects_existing_destinations_and_corrupt_input() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn native_remux_handles_both_moov_positions_without_ffmpeg() {
     let dir = Dir::new();
     let tail = dir.path("tail.mp4");
@@ -455,6 +463,7 @@ fn native_remux_handles_both_moov_positions_without_ffmpeg() {
 }
 
 #[test]
+#[ignore = "requires FFmpeg"]
 fn native_remux_rejects_invalid_chunk_offset_cleanly() {
     let dir = Dir::new();
     let input = dir.path("input.mp4");
