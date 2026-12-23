@@ -1,6 +1,21 @@
+# Build output and caches
 /target/
 /.tools/
 __pycache__/
-/resubsync/
+.ruff_cache/
+
+# Local notes, tools and the separate resubsync repository
+/AGENTS.md
 /.meshcode/
+/resubsync/
 .DS_Store
+
+# Test footage and ff output. Tests create the media they need.
+*.mp4
+*.m4v
+*.m4a
+*.mov
+*.mkv
+*.webm
+*.yuv
+*.pcm

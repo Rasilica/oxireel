@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SUFFIXES = {".mp4", ".mov", ".m4v"}
+SUFFIXES = {".mp4", ".mov", ".m4v", ".mkv", ".webm"}
 
 
 def last_line(text):

@@ -304,11 +304,10 @@ pub(crate) fn software_hevc(
 mod tests {
     use super::*;
 
-    mod reference {
-        include!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/examples/rattle_hevc/src/lib.rs"
-        ));
+    /// Independent arithmetic model: type * 512 + temporal id 1..=7, layer 0.
+    fn reference(word: u16) -> Option<u8> {
+        let (kind, suffix) = (word / 512, word % 512);
+        (kind < 64 && (1..8).contains(&suffix)).then_some(kind as u8)
     }
 
     #[test]
@@ -316,7 +315,7 @@ mod tests {
         let mut accepted = 0;
         for word in 0..=u16::MAX {
             let [hi, lo] = word.to_be_bytes();
-            let expected = reference::classify(word);
+            let expected = reference(word);
             let parsed = nal_header(&[hi, lo, 0x80]).ok();
             assert_eq!(parsed, expected, "header {word:04x}");
             assert!(nal_header(&[hi, lo]).is_err());
